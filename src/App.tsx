@@ -205,7 +205,7 @@ function App() {
   })).filter(({ entries }) => entries.length > 0), [sizedRoots, language])
   const currentRoot = roots[rootIndex]
   const completedCount = usedHooks.length
-  const { totalHooks, roundComplete, canSwitchSide, canStart } = getRoundRules(mode, currentRoot, side, playing, seconds, completedCount)
+  const { totalHooks, roundComplete, canSubmit, canSwitchSide, canStart } = getRoundRules(mode, currentRoot, side, playing, seconds, completedCount)
   const isTimed = timedModes.includes(mode)
   const resultsHidden = isTimed && seconds > 0 && (mode === 'battle' || !roundComplete)
   const revealAnswers = isTimed && !resultsHidden
@@ -350,7 +350,7 @@ function App() {
   }
 
   const submitLetter = (letter: string) => {
-    if (!keys.includes(letter) || !playing || roundComplete) return
+    if (!keys.includes(letter) || !canSubmit) return
     const possibleLetters = side === 'left' ? currentRoot.left : currentRoot.right
     const key = `${side}:${letter}`
     if (usedHooks.includes(key)) {
@@ -592,7 +592,7 @@ function App() {
                               key={letter}
                               className={`letter-key ${marker ? 'key-available' : ''} ${used ? 'key-used' : ''}`}
                               onClick={() => submitLetter(letter)}
-                              disabled={!playing || roundComplete}
+                              disabled={!canSubmit}
                               aria-label={`${keyLabel(letter)}${guesses.length > 0 ? `, ${guesses.map((guess) => guess.label).join(', ')}` : marker ? `, ${side === 'left' ? t.leftHooks : t.rightHooks}` : ''}`}
                           >
                             {keyLabel(letter)}
