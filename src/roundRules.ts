@@ -9,6 +9,7 @@ export function getRoundRules(mode: Mode, root: RootHooks, side: Side, playing: 
   return {
     totalHooks,
     roundComplete,
+    canSubmit: playing && (mode === 'battle' || !roundComplete),
     canSwitchSide: mode === 'practice' ? !roundComplete : mode === 'ninja' && !playing && seconds > 0 && !roundComplete,
     canStart: mode !== 'ninja' || roundComplete || seconds === 0 || totalHooks > 0,
   }

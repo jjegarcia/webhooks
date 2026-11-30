@@ -2,9 +2,9 @@ App: https://jjegarcia.github.io/webhooks/
 
 
 
-Practice gives immediate feedback. Ninja and Battle show blue dots for submitted
-guesses and reveal results when time runs out, all hooks on the selected side are found,
-or Stop round is pressed. At the end, the hook board lists correct words for that side,
+Practice gives immediate feedback. Battle shows blue dots for submitted guesses and
+reveals results when time runs out or Stop round is pressed. Its keyboard remains
+available until then, even if all hooks have been found. At the end, the hook board lists correct words for that side,
 marking found and missed answers.
 Keyboard dots appear on the left for before-root guesses and on the right for
 after-root guesses; both remain visible when switching sides.
