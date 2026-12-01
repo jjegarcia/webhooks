@@ -186,6 +186,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .switch-side span { font-size: 14px; }
 .switch-side:disabled { opacity: .45; cursor: not-allowed; }
 
+.round-results { margin-top: 14px; padding: 15px 16px; border: 1px solid #e8ede8; border-radius: 12px; background: #fff; }
+.round-results h2 { margin: 0 0 10px; font: 700 12px 'Manrope', sans-serif; }
+.round-result-counts { display: flex; flex-wrap: wrap; gap: 18px; color: #67756b; font-size: 11px; }
+.round-result-counts strong { margin-left: 4px; color: #286843; }
+
 .sidebar { display: flex; flex-direction: column; gap: 14px; }
 .side-card { padding: 18px; border: 1px solid #e8ede8; border-radius: 13px; background: #fff; box-shadow: 0 5px 18px rgb(34 57 43 / 3%); }
 .side-card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

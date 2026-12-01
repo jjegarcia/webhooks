@@ -2,17 +2,19 @@ App: https://jjegarcia.github.io/webhooks/
 
 
 
-Practice gives immediate feedback. Battle shows blue dots for submitted guesses and
+Practice gives immediate feedback. Ninja and Battle show blue dots for submitted guesses
+without revealing whether they are correct until the round ends. In Ninja, the round
+ends when all hooks on the selected side are found or Stop round is pressed; the
+results show the number of unique right and wrong guesses and missed hooks. Battle
 reveals results when time runs out or Stop round is pressed. Its keyboard remains
 available until then, even if all hooks have been found. At the end, the hook board lists correct words for that side,
 marking found and missed answers.
 Keyboard dots appear on the left for before-root guesses and on the right for
 after-root guesses; both remain visible when switching sides.
-At the end of timed rounds, gray dots mark correct hooks that were not guessed.
-Stop round ends play immediately and reveals the results. In Ninja, use the
-before/after marker to choose a side before starting; it remains locked during the round.
-After a round, select New round
-to prepare the next one and choose its side. A side without hooks cannot be started.
+At the end of Ninja and Battle rounds, gray dots mark correct hooks that were not guessed.
+Stop round ends play immediately and reveals the results. In Ninja, choose a side
+before selecting Start round; it remains locked during play. A side without hooks
+cannot be started. After a round, select New round to prepare another round.
 In Practice, use Switch side to guess before or after the root.
 Battle lets you choose a root length; the selection is saved and each round picks a
 random side and playable root of that length.
