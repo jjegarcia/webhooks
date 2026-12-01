@@ -5,7 +5,7 @@ import type { RootSize, Side } from './battleRoot'
 import { displayWord, keyLabel, keyboardKeys, physicalKey } from './keyboard'
 import type { Language } from './keyboard'
 import { loadLanguage, saveLanguage } from './languagePreference'
-import { getRoundRules } from './roundRules'
+import { areResultsHidden, getRoundRules, getSideResults } from './roundRules'
 import type { Mode } from './roundRules'
 import { loadRoot, saveRoot } from './rootPreference'
 import { loadBattleRootSize, loadRootSize, saveBattleRootSize, saveRootSize } from './rootSizePreference'
@@ -42,6 +42,10 @@ const copy = {
     correctAnswers: 'Correct answers',
     foundAnswer: 'Found',
     missedAnswer: 'Missed',
+    roundResults: 'Round results',
+    rightCount: 'Right',
+    wrongCount: 'Wrong',
+    missedCount: 'Missed',
     available: 'Available hooks',
     leftHooks: 'BEFORE',
     rightHooks: 'AFTER',
@@ -101,6 +105,10 @@ const copy = {
     correctAnswers: 'Respuestas correctas',
     foundAnswer: 'Encontrada',
     missedAnswer: 'Sin encontrar',
+    roundResults: 'Resultados de la ronda',
+    rightCount: 'Aciertos',
+    wrongCount: 'Errores',
+    missedCount: 'Sin encontrar',
     available: 'Ganchos disponibles',
     leftHooks: 'ANTES',
     rightHooks: 'DESPUÉS',
@@ -207,11 +215,13 @@ function App() {
   const completedCount = usedHooks.length
   const { totalHooks, roundComplete, canSubmit, canSwitchSide, canStart } = getRoundRules(mode, currentRoot, side, playing, seconds, completedCount)
   const isTimed = timedModes.includes(mode)
-  const resultsHidden = isTimed && seconds > 0 && (mode === 'battle' || !roundComplete)
-  const revealAnswers = isTimed && !resultsHidden
+  const canControlRound = isTimed || mode === 'ninja'
+  const resultsHidden = areResultsHidden(mode, playing, seconds, roundComplete)
+  const revealAnswers = canControlRound && !resultsHidden
+  const sideResults = getSideResults(currentRoot, side, usedHooks, wrongGuesses)
   const feedback = resultsHidden ? (usedHooks.length + wrongGuesses.length > 0 ? t.resultsPending : t.welcome) : message || t.welcome
   const hintsAvailable = mode !== 'ninja' && mode !== 'battle'
-  const wordCount = trail.length + 1
+  const wordCount = trail.length
   const progress = totalHooks > 0 ? (completedCount / totalHooks) * 100 : 0
 
   const keyboardMarkers = useMemo(() => {
@@ -255,7 +265,7 @@ function App() {
     setTrail([])
     setStreak(0)
     setSeconds(40)
-    setPlaying(!timedModes.includes(nextMode))
+    setPlaying(nextMode === 'practice')
     setMessage('')
   }
 
@@ -266,7 +276,7 @@ function App() {
     setTrail([])
     setSide(nextSide)
     setSeconds(40)
-    setPlaying(!isTimed)
+    setPlaying(mode === 'practice')
     setMessage(t.welcome)
     setStreak(0)
   }
@@ -353,6 +363,7 @@ function App() {
     if (!keys.includes(letter) || !canSubmit) return
     const possibleLetters = side === 'left' ? currentRoot.left : currentRoot.right
     const key = `${side}:${letter}`
+    if (mode === 'ninja' && (usedHooks.includes(key) || wrongGuesses.includes(key))) return
     if (usedHooks.includes(key)) {
       setMessage(t.repeated)
       return
@@ -403,7 +414,7 @@ function App() {
       }
       const letter = physicalKey(event.key, language)
       if (letter) submitLetter(letter)
-      if (event.key === 'Backspace' && trail.length > 0 && !isTimed) {
+      if (event.key === 'Backspace' && trail.length > 0 && mode === 'practice') {
         event.preventDefault()
         const lastHook = usedHooks.at(-1)!
         const lastSide = lastHook.startsWith('right:') ? 'right' : 'left'
@@ -485,7 +496,7 @@ function App() {
             </label>}
           </div>
 
-          <div className={`dashboard ${mode === 'battle' && !revealAnswers ? 'dashboard-no-sidebar' : ''}`}>
+          <div className={`dashboard ${mode === 'battle' ? 'dashboard-no-sidebar' : ''}`}>
             <section className="game-column">
               {isTimed && <div className="timer-row">
                 <div className="stat-card timer-stat timer-on">
@@ -499,52 +510,45 @@ function App() {
                 <div className="board-card-header">
                   <div className="root-heading">
                     <div className="root-icon"><Icon name="leaf" /></div>
-                    <div><span className="section-kicker">{t.root}</span><div className="root-subtitle">{rootHint}</div></div>
+                    <div><span className="section-kicker">{t.root}</span><div className="root-subtitle">{rootHint}</div><div className="active-root" aria-label={`${side === 'left' ? t.left : t.right}: ${rootSideLabel(side)}`}>{rootSideLabel(side)}</div></div>
                   </div>
                   <div className="board-actions">
-                    {isTimed && !playing ? (
+                    {canControlRound && !playing ? (
                         <button className="primary-button compact-button" onClick={handleStart} disabled={!canStart}><span className="play-triangle">▶</span>{seconds === 0 || roundComplete ? t.newRound : t.start}</button>
                     ) : null}
-                    {isTimed && playing && <button className="stop-button" onClick={handleStop} aria-label={t.stop} title={t.stop}><span className="stop-icon" aria-hidden="true" /></button>}
+                    {canControlRound && playing && <button className="stop-button" onClick={handleStop} aria-label={t.stop} title={t.stop}><span className="stop-icon" aria-hidden="true" /></button>}
                   </div>
                 </div>
 
                 <div className="progress-track"><span style={{ width: `${resultsHidden ? 0 : progress}%` }} /></div>
 
-                <div className="word-zone">
-                  <div className="word-zone-label">
-                    <span className="side-indicator">{side === 'left' ? '01' : '02'}</span>
-                    <div><strong>{side === 'left' ? t.left : t.right}</strong><span>{side === 'left' ? t.leftHint : t.rightHint}</span></div>
-                    <span className={`side-pill ${side}`} aria-label={side === 'left' ? t.leftHooks : t.rightHooks}>{rootSideLabel(side)}</span>
-                  </div>
+                {(hintsAvailable || revealAnswers) && <section className="side-card hooks-card">
+                  <div className="side-card-title"><div><span className="section-kicker">{revealAnswers ? t.correctAnswers : t.available}</span><h2>{language === 'EN' ? 'The hook board' : 'Tablero de ganchos'}</h2></div><span className="hook-count">{completedCount}<span>/{totalHooks}</span></span></div>
+                  <p className="side-description">{language === 'EN' ? 'Every letter is a new way to grow your word.' : 'Cada letra es una nueva forma de ampliar tu palabra.'}</p>
+                  {(mode === 'practice' || side === 'left') && <div className="hook-list">
+                    <div className="hook-list-heading"><span className="hook-direction">←</span><strong aria-label={t.leftHooks}>{rootSideLabel('left')}</strong><span>{currentRoot.left.length - usedHooks.filter((key) => key.startsWith('left:')).length} {t.remaining}</span></div>
+                    <div className="hook-letters">
+                      {currentRoot.left.map((letter) => {
+                        const found = usedHooks.includes(`left:${letter}`)
+                        const word = `${letter}${currentRoot.value}`
+                        return <span className={`hook-chip ${found ? 'found' : ''}`} key={letter} aria-label={revealAnswers ? `${displayWord(word)}, ${found ? t.foundAnswer : t.missedAnswer}` : !hintsEnabled && !found ? t.hiddenHook : undefined}>{revealAnswers ? displayWord(word) : hintsEnabled || found ? keyLabel(letter) : '?'}{found && <Icon name="check" />}{revealAnswers && !found && <span>({t.missedAnswer})</span>}</span>
+                      })}
+                    </div>
+                  </div>}
+                  {(mode === 'practice' || side === 'right') && <div className="hook-list">
+                    <div className="hook-list-heading"><span className="hook-direction">→</span><strong aria-label={t.rightHooks}>{rootSideLabel('right')}</strong><span>{currentRoot.right.length - usedHooks.filter((key) => key.startsWith('right:')).length} {t.remaining}</span></div>
+                    <div className="hook-letters">
+                      {currentRoot.right.map((letter) => {
+                        const found = usedHooks.includes(`right:${letter}`)
+                        const word = `${currentRoot.value}${letter}`
+                        return <span className={`hook-chip ${found ? 'found' : ''}`} key={letter} aria-label={revealAnswers ? `${displayWord(word)}, ${found ? t.foundAnswer : t.missedAnswer}` : !hintsEnabled && !found ? t.hiddenHook : undefined}>{revealAnswers ? displayWord(word) : hintsEnabled || found ? keyLabel(letter) : '?'}{found && <Icon name="check" />}{revealAnswers && !found && <span>({t.missedAnswer})</span>}</span>
+                      })}
+                    </div>
+                  </div>}
+                  <div className="root-progress"><div className="progress-copy"><span>{t.solved}</span><strong>{Math.round(progress)}%</strong></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div></div>
+                </section>}
 
-                  <div className="word-trail" aria-live="polite">
-                    {resultsHidden || trail.length === 0 ? (
-                        <div className="empty-trail">
-                          <span className="root-word">{rootSideLabel(side)}</span>
-                          <span className="empty-prompt"><span className="sparkle">✦</span>{t.rootHint}</span>
-                        </div>
-                    ) : (
-                        <div className="trail-words">
-                          <span className="trail-root">{rootSideLabel(side)}</span>
-                          <span className="trail-connector" />
-                          {trail.slice(-5).map((word, index) => (
-                              <span className="trail-entry" key={`${word}-${index}`}>
-                          <span className={`word-tile ${word.length > currentRoot.value.length ? '' : 'root-only'}`}>
-                            {word.split('').map((letter, letterIndex) => {
-                              const isRoot = word.startsWith(currentRoot.value)
-                                  ? letterIndex < currentRoot.value.length
-                                  : letterIndex >= word.length - currentRoot.value.length
-                              return <span className={isRoot ? 'root-letter' : 'hook-letter'} key={`${letter}-${letterIndex}`}>{keyLabel(letter)}</span>
-                            })}
-                          </span>
-                                {index < Math.min(trail.length, 5) - 1 && <span className="trail-connector short" />}
-                        </span>
-                          ))}
-                        </div>
-                    )}
-                  </div>
-
+                <div className="round-feedback">
                   <div className={`feedback-line ${feedback === t.incorrect || feedback === t.repeated ? 'feedback-warn' : ''} ${feedback === t.completed ? 'feedback-success' : ''}`} aria-live="polite">
                     {(feedback || mode === 'ninja' && !playing && seconds > 0 && totalHooks === 0) && <>
                       <span className="feedback-mark">{feedback === t.incorrect || feedback === t.repeated ? '!' : feedback === t.completed ? '✓' : '✦'}</span>
@@ -576,7 +580,7 @@ function App() {
                       const marker = hintsAvailable && hintsEnabled ? keyboardMarkers.get(letter) : undefined
                       const correct = usedHooks.includes(`${side}:${letter}`)
                       const used = hintsAvailable && hintsEnabled && correct
-                      const guesses = (isTimed ? [side] : (['left', 'right'] as const)).flatMap((guessSide) => {
+                      const guesses = (mode === 'practice' ? (['left', 'right'] as const) : [side]).flatMap((guessSide) => {
                         const found = usedHooks.includes(`${guessSide}:${letter}`)
                         const wrong = wrongGuesses.includes(`${guessSide}:${letter}`)
                         const unguessed = revealAnswers && !found && currentRoot[guessSide].includes(letter)
@@ -619,6 +623,14 @@ function App() {
                   </div>
                 </div>
               </section>
+              {mode === 'ninja' && revealAnswers && <section className="round-results" aria-label={t.roundResults} aria-live="polite">
+                <h2>{t.roundResults}</h2>
+                <div className="round-result-counts">
+                  <span>{t.rightCount} <strong>{sideResults.right}</strong></span>
+                  <span>{t.wrongCount} <strong>{sideResults.wrong}</strong></span>
+                  <span>{t.missedCount} <strong>{sideResults.missed}</strong></span>
+                </div>
+              </section>}
               <div className="stats-row">
                 <div className="stat-card score-stat">
                   <span className="stat-label">{t.score}</span>
@@ -638,34 +650,8 @@ function App() {
               </div>
             </section>
 
-            {(mode !== 'battle' || revealAnswers) && <aside className="sidebar">
-              {(hintsAvailable || revealAnswers) && <section className="side-card hooks-card">
-                <div className="side-card-title"><div><span className="section-kicker">{revealAnswers ? t.correctAnswers : t.available}</span><h2>{language === 'EN' ? 'The hook board' : 'Tablero de ganchos'}</h2></div><span className="hook-count">{completedCount}<span>/{totalHooks}</span></span></div>
-                <p className="side-description">{language === 'EN' ? 'Every letter is a new way to grow your word.' : 'Cada letra es una nueva forma de ampliar tu palabra.'}</p>
-                {(!isTimed || side === 'left') && <div className="hook-list">
-                  <div className="hook-list-heading"><span className="hook-direction">←</span><strong aria-label={t.leftHooks}>{rootSideLabel('left')}</strong><span>{currentRoot.left.length - usedHooks.filter((key) => key.startsWith('left:')).length} {t.remaining}</span></div>
-                  <div className="hook-letters">
-                    {currentRoot.left.map((letter) => {
-                      const found = usedHooks.includes(`left:${letter}`)
-                      const word = `${letter}${currentRoot.value}`
-                      return <span className={`hook-chip ${found ? 'found' : ''}`} key={letter} aria-label={revealAnswers ? `${displayWord(word)}, ${found ? t.foundAnswer : t.missedAnswer}` : !hintsEnabled && !found ? t.hiddenHook : undefined}>{revealAnswers ? displayWord(word) : hintsEnabled || found ? keyLabel(letter) : '?'}{found && <Icon name="check" />}{revealAnswers && !found && <span>({t.missedAnswer})</span>}</span>
-                    })}
-                  </div>
-                </div>}
-                {(!isTimed || side === 'right') && <div className="hook-list">
-                  <div className="hook-list-heading"><span className="hook-direction">→</span><strong aria-label={t.rightHooks}>{rootSideLabel('right')}</strong><span>{currentRoot.right.length - usedHooks.filter((key) => key.startsWith('right:')).length} {t.remaining}</span></div>
-                  <div className="hook-letters">
-                    {currentRoot.right.map((letter) => {
-                      const found = usedHooks.includes(`right:${letter}`)
-                      const word = `${currentRoot.value}${letter}`
-                      return <span className={`hook-chip ${found ? 'found' : ''}`} key={letter} aria-label={revealAnswers ? `${displayWord(word)}, ${found ? t.foundAnswer : t.missedAnswer}` : !hintsEnabled && !found ? t.hiddenHook : undefined}>{revealAnswers ? displayWord(word) : hintsEnabled || found ? keyLabel(letter) : '?'}{found && <Icon name="check" />}{revealAnswers && !found && <span>({t.missedAnswer})</span>}</span>
-                    })}
-                  </div>
-                </div>}
-                <div className="root-progress"><div className="progress-copy"><span>{t.solved}</span><strong>{Math.round(progress)}%</strong></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div></div>
-              </section>}
-
-              {mode !== 'battle' && <section className="side-card root-card">
+            {mode !== 'battle' && <aside className="sidebar">
+              <section className="side-card root-card">
                 <div className="side-card-title"><div><span className="section-kicker">{t.roots} ({sizedRoots.length})</span><h2>{language === 'EN' ? 'Pick a new starting point' : 'Elige un nuevo comienzo'}</h2></div></div>
                 <div className="root-size-control">
                   <span className="section-kicker">{t.rootLength}</span>
@@ -701,7 +687,7 @@ function App() {
                   ))}
                 </div>
                 <div className="root-card-footer"><span className="round-leaf"><Icon name="leaf" /></span><span>{language === 'EN' ? 'A new root, a new possibility.' : 'Una raíz nueva, una posibilidad nueva.'}</span></div>
-              </section>}
+              </section>
 
               {hintsAvailable && <section className="tip-card">
                 <div className="tip-graphic"><span>✦</span><i /><b /></div>
