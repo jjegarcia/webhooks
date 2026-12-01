@@ -221,7 +221,7 @@ function App() {
   const sideResults = getSideResults(currentRoot, side, usedHooks, wrongGuesses)
   const feedback = resultsHidden ? (usedHooks.length + wrongGuesses.length > 0 ? t.resultsPending : t.welcome) : message || t.welcome
   const hintsAvailable = mode !== 'ninja' && mode !== 'battle'
-  const wordCount = trail.length + 1
+  const wordCount = trail.length
   const progress = totalHooks > 0 ? (completedCount / totalHooks) * 100 : 0
 
   const keyboardMarkers = useMemo(() => {
