@@ -113,6 +113,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .root-icon { width: 38px; height: 38px; display: grid; place-items: center; color: #3b8b59; border: 1px solid #e3eee5; border-radius: 11px; background: #f2f8f3; }
 .section-kicker { font-size: 9px; letter-spacing: 1px; }
 .root-subtitle { margin-top: 4px; color: #7e8981; font-size: 11px; }
+.active-root { margin-top: 6px; color: #286b42; font: 800 20px 'Manrope', sans-serif; letter-spacing: 1px; }
 .board-actions { display: flex; align-items: center; gap: 8px; }
 .subtle-button, .stop-button, .switch-side { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border: 1px solid #e6ebe6; border-radius: 8px; background: #fff; color: #67756b; cursor: pointer; font-size: 10px; font-weight: 600; transition: .15s ease; }
 .subtle-button:hover, .stop-button:hover, .switch-side:not(:disabled):hover { border-color: #b7d5be; background: #f5faf6; color: #357a4c; }
@@ -121,32 +122,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .stop-icon { width: 10px; height: 10px; background: currentColor; }
 .progress-track { height: 4px; overflow: hidden; background: #edf1ed; }
 .progress-track > span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #51a872, #9ccf9d); transition: width .25s ease; }
-.word-zone { padding: 20px 22px 16px; background: #fbfcfb; border-bottom: 1px solid #eef1ed; }
-.word-zone-label { display: flex; align-items: center; gap: 10px; }
-.side-indicator { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 8px; background: #eaf5ed; color: #45885b; font-size: 9px; font-weight: 700; }
-.word-zone-label strong, .word-zone-label > div > span { display: block; }
-.word-zone-label strong { font-size: 11px; }
-.word-zone-label > div > span { margin-top: 3px; color: #98a19a; font-size: 9px; }
-.side-pill { margin-left: auto; padding: 5px 8px; border-radius: 99px; font-size: 8px; font-weight: 700; letter-spacing: .7px; }
-.side-pill.left { background: #edf5ef; color: #548161; }
-.side-pill.right { background: #eef2f8; color: #6c7f9b; }
-.side-pill-button { border: 1px solid currentColor; cursor: pointer; }
-.side-pill-button:disabled { border-color: transparent; cursor: not-allowed; }
-.side-pill-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.word-trail { display: grid; min-height: 112px; place-items: center; margin-top: 12px; padding: 12px; overflow-x: auto; }
-.empty-trail { display: flex; align-items: center; gap: 12px; }
-.root-word { display: grid; min-width: 70px; min-height: 70px; padding: 0 8px; place-items: center; border: 1px solid #d5e8d9; border-radius: 15px; background: #eaf5ec; color: #286b42; font: 800 30px 'Manrope', sans-serif; letter-spacing: 2px; box-shadow: 0 5px 12px rgb(63 132 83 / 8%); }
-.empty-prompt { color: #9aa39c; font-size: 10px; }
-.sparkle { margin-right: 7px; color: #94c29c; }
-.trail-words { display: flex; align-items: center; justify-content: center; min-width: max-content; }
-.trail-root { display: grid; min-width: 41px; height: 41px; padding: 0 6px; place-items: center; border-radius: 9px; background: #edf6ef; color: #3a7b50; font: 800 16px 'Manrope', sans-serif; letter-spacing: 1px; }
-.trail-connector { width: 18px; height: 1px; background: #dce5dd; }
-.trail-connector.short { width: 12px; }
-.trail-entry { display: flex; align-items: center; }
-.word-tile { display: flex; gap: 2px; align-items: center; padding: 7px; border: 1px solid #e8eee8; border-radius: 9px; background: #fff; box-shadow: 0 2px 5px rgb(39 62 45 / 4%); }
-.word-tile > span { display: grid; width: 23px; height: 25px; place-items: center; border-radius: 5px; background: #f0f3f0; color: #59665c; font: 700 12px 'Manrope', sans-serif; }
-.word-tile > .hook-letter { background: #e4f3e7; color: #398051; }
-.trail-entry:last-child .word-tile { border-color: #cee3d2; box-shadow: 0 2px 9px rgb(39 109 62 / 8%); }
+.round-feedback { padding: 0 22px; background: #fbfcfb; border-bottom: 1px solid #eef1ed; }
+.board-card .hooks-card { border: 0; border-radius: 0; border-bottom: 1px solid #eef1ed; box-shadow: none; }
 .feedback-line { display: flex; min-height: 28px; align-items: center; gap: 7px; color: #7a927f; font-size: 10px; }
 .feedback-mark { display: grid; width: 17px; height: 17px; place-items: center; border-radius: 50%; background: #edf6ee; color: #5a9a69; font-size: 10px; }
 .feedback-warn { color: #ae7960; }
@@ -276,7 +253,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
   .page-content { max-width: 740px; padding: 38px 26px 22px; }
   .dashboard { grid-template-columns: 1fr; }
   .sidebar { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
-  .hooks-card { grid-row: span 2; }
   .intro-row { align-items: center; }
 }
 
@@ -316,16 +292,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
   .root-icon { width: 34px; height: 34px; }
   .root-subtitle { max-width: 145px; font-size: 9px; }
   .subtle-button { gap: 5px; padding: 7px 8px; font-size: 9px; }
-  .word-zone { padding: 16px 13px 12px; }
-  .word-trail { justify-content: start; min-height: 96px; padding: 8px 2px; }
-  .empty-trail { margin: auto; }
-  .root-word { min-width: 61px; min-height: 61px; font-size: 27px; }
-  .empty-prompt { max-width: 115px; line-height: 1.5; }
-  .trail-root { min-width: 35px; height: 35px; font-size: 14px; }
-  .trail-connector { width: 10px; }
-  .trail-connector.short { width: 7px; }
-  .word-tile { gap: 1px; padding: 5px; }
-  .word-tile > span { width: 18px; height: 21px; font-size: 10px; }
+  .round-feedback { padding-inline: 13px; }
   .feedback-line { font-size: 9px; }
   .keyboard-section { padding: 15px 12px 12px; }
   .keyboard-heading { margin-bottom: 11px; }
@@ -335,7 +302,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
   .switch-side { gap: 4px; padding-inline: 3px; }
   .sidebar { display: flex; }
   .side-card { padding: 15px; }
-  .hooks-card { order: 1; }
   .root-card { order: 2; }
   .tip-card { order: 3; }
   .page-footer { margin-top: 17px; font-size: 8px; }
