@@ -23,3 +23,17 @@ Spanish uses the Spanish hook tables and treats CH, LL, Ñ, and RR as single
 tiles. Physical keys 1–4 select them, and Ñ can also be typed directly.
 Switching languages starts a fresh round and clears the current score and progress.
 The selected language is saved in the browser and restored on the next visit.
+
+## Advertising
+
+The web game can show a responsive Google AdSense unit above the game controls.
+It stays hidden unless both GitHub Actions repository variables are configured:
+
+- `VITE_ADSENSE_CLIENT_ID` — your AdSense publisher ID (`ca-pub-...`)
+- `VITE_ADSENSE_SLOT_ID` — the numeric ID of an approved display ad unit
+
+Configure these under **Settings → Secrets and variables → Actions → Variables**.
+They are public identifiers embedded in the site bundle, not secrets. Ad serving
+requires AdSense approval for the site and any required consent messaging and
+`ads.txt` setup for the hosting domain. GitHub Pages project sites may require a
+custom domain to satisfy the hosting provider's domain-level setup requirements.
