@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import hooksLogo from '../app/src/main/res/drawable/hooks_logo.png'
+import AdSenseSlot from './AdSenseSlot'
 import { randomBattleRoot } from './battleRoot'
 import type { RootSize, Side } from './battleRoot'
 import { displayWord, keyLabel, keyboardKeys, physicalKey } from './keyboard'
@@ -475,6 +476,8 @@ function App() {
               <p>{t.practiceSubtitle}</p>
             </div>
           </div>
+
+          <AdSenseSlot language={language} />
 
           <div className="mode-row">
             <div className="mode-switch" role="group" aria-label="Game mode">
