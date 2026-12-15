@@ -6,6 +6,7 @@ const battleStorageKey = 'hooks.battleRootSize'
 function loadSize(key: string, getStorage: () => Storage): RootSize {
   try {
     const saved = getStorage().getItem(key)
+    if (saved === '1') return 1
     if (saved === '2') return 2
     if (saved === '3') return 3
     if (saved === '4') return 4

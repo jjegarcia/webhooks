@@ -26,3 +26,11 @@ test('selects only playable roots of the requested size', () => {
   assert.deepEqual(randomBattleRoot(roots, () => 0.99, 3), { index: 2, size: 3, side: 'right' })
   assert.throws(() => randomBattleRoot([roots[4]], Math.random, 4), /No playable 4-letter battle roots/)
 })
+
+test('selects playable one-letter roots when requested', () => {
+  const oneLetterRoots = [
+    { value: 'A', left: ['C'], right: ['I'] },
+    { value: 'B', left: [], right: [] },
+  ]
+  assert.deepEqual(randomBattleRoot(oneLetterRoots, () => 0, 1), { index: 0, size: 1, side: 'left' })
+})

@@ -39,38 +39,42 @@ class RoomsActivity : AppCompatActivity(), ListenerInterface {
             binding.closingTime.visibility = visibility
         }
         spinner = binding.rootSizeSelected
-        val rootSizes = listOf(
-            RootSizeSelection.RANDOM.value,
-            RootSizeSelection.TWO.value,
-            RootSizeSelection.THREE.value,
-            RootSizeSelection.FOUR.value,
+        val rootSizeOptions = listOf(
+            RootSizeSelection.RANDOM,
+            RootSizeSelection.ONE,
+            RootSizeSelection.TWO,
+            RootSizeSelection.THREE,
+            RootSizeSelection.FOUR,
         )
-        val adapter =
-            ArrayAdapter(this, android.R.layout.simple_spinner_item, rootSizes)
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            rootSizeOptions.map { it.label }
+        ).also {
+            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
         spinner.adapter = adapter
 
-        roomsViewModel.setSpinnerIndex(spinner,rootSizes)
+        roomsViewModel.setSpinnerIndex(spinner, rootSizeOptions.map { it.value })
 
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
-                when (spinner.selectedItem.toString()) {
-                    RootSizeSelection.TWO.value, RootSizeSelection.THREE.value, RootSizeSelection.FOUR.value -> {
+                val selection = rootSizeOptions[p2]
+                when (selection) {
+                    RootSizeSelection.ONE, RootSizeSelection.TWO,
+                    RootSizeSelection.THREE, RootSizeSelection.FOUR -> {
                         roomsViewModel.roomsViewModelBridge.roomsDatabaseHandler?.createRootFromSelectedSize(
-                            spinner.selectedItem as String
+                            selection.value
                         )
                         roomsViewModel.writeSharedPrefs(
                             "selected_root_size",
-                            this@RoomsActivity.spinner.selectedItem as String
+                            selection.value
                         )
 
                     }
 
-                    else -> {
-                        roomsViewModel.writeSharedPrefs(
-                            "selected_root_size",
-                            this@RoomsActivity.spinner.selectedItem as String
-                        )
-                    }
+                    RootSizeSelection.RANDOM ->
+                        roomsViewModel.writeSharedPrefs("selected_root_size", selection.value)
                 }
 
 
@@ -146,9 +150,10 @@ class RoomsActivity : AppCompatActivity(), ListenerInterface {
 
 }
 
-enum class RootSizeSelection(val value: String) {
-    TWO("2"),
-    THREE("3"),
-    FOUR("4"),
-    RANDOM("")
+enum class RootSizeSelection(val value: String, val label: String) {
+    RANDOM("", "Random"),
+    ONE("1", "1 letter"),
+    TWO("2", "2 letters"),
+    THREE("3", "3 letters"),
+    FOUR("4", "4 letters")
 }

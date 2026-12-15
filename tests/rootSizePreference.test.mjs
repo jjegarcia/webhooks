@@ -9,6 +9,8 @@ test('saves and restores the last selected root size', () => {
     setItem: (key, value) => values.set(key, value),
   })
   assert.equal(loadRootSize(storage), 2)
+  saveRootSize(1, storage)
+  assert.equal(loadRootSize(storage), 1)
   saveRootSize(4, storage)
   assert.equal(loadRootSize(storage), 4)
   saveRootSize(3, storage)
@@ -23,8 +25,9 @@ test('saves the battle root size separately for use after reload', () => {
   })
   saveRootSize(3, storage)
   saveBattleRootSize(4, storage)
+  saveBattleRootSize(1, storage)
   assert.equal(loadRootSize(storage), 3)
-  assert.equal(loadBattleRootSize(storage), 4)
+  assert.equal(loadBattleRootSize(storage), 1)
 })
 
 test('falls back to two-letter roots and reports unavailable or invalid storage', () => {
