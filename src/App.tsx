@@ -492,7 +492,7 @@ function App() {
               <span>{t.rootLength}</span>
               <select value={battleRootSize} onChange={(event) => {
                 const size = Number(event.target.value)
-                if (size === 2 || size === 3 || size === 4) selectBattleRootSize(size)
+                if (size === 1 || size === 2 || size === 3 || size === 4) selectBattleRootSize(size)
               }} aria-label={t.rootLength}>
                 {([1, 2, 3, 4] as const).map((size) => <option key={size} value={size}>{size} {language === 'EN' ? size === 1 ? 'letter' : 'letters' : size === 1 ? 'letra' : 'letras'}</option>)}
               </select>
