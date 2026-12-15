@@ -154,7 +154,7 @@ function getSavedRootSelection(language: Language): { rootIndex: number; rootSiz
   const savedRoot = loadRoot(language, roots)
   const savedIndex = savedRoot === null ? -1 : roots.findIndex((root) => root.value === savedRoot)
   const savedLength = savedIndex === -1 ? null : roots[savedIndex].value.length
-  const savedSize = savedLength === 2 || savedLength === 3 || savedLength === 4 ? savedLength : null
+  const savedSize = savedLength === 1 || savedLength === 2 || savedLength === 3 || savedLength === 4 ? savedLength : null
   const rootSize = savedSize ?? loadRootSize()
   return {
     rootSize,
@@ -344,7 +344,7 @@ function App() {
     const root = roots[index]
     if (!root) return
     const size = root.value.length
-    if (size !== 2 && size !== 3 && size !== 4) throw new Error(`Unsupported root size: ${size}`)
+    if (size !== 1 && size !== 2 && size !== 3 && size !== 4) throw new Error(`Unsupported root size: ${size}`)
     saveRoot(language, root.value)
     saveRootSize(size)
     setRootSize(size)
@@ -492,9 +492,9 @@ function App() {
               <span>{t.rootLength}</span>
               <select value={battleRootSize} onChange={(event) => {
                 const size = Number(event.target.value)
-                if (size === 2 || size === 3 || size === 4) selectBattleRootSize(size)
+                if (size === 1 || size === 2 || size === 3 || size === 4) selectBattleRootSize(size)
               }} aria-label={t.rootLength}>
-                {([2, 3, 4] as const).map((size) => <option key={size} value={size}>{size} {language === 'EN' ? 'letters' : 'letras'}</option>)}
+                {([1, 2, 3, 4] as const).map((size) => <option key={size} value={size}>{size} {language === 'EN' ? size === 1 ? 'letter' : 'letters' : size === 1 ? 'letra' : 'letras'}</option>)}
               </select>
             </label>}
           </div>
@@ -659,9 +659,9 @@ function App() {
                 <div className="root-size-control">
                   <span className="section-kicker">{t.rootLength}</span>
                   <div className="root-size-options" role="group" aria-label={t.rootLength}>
-                    {([2, 3, 4] as const).map((size) => (
+                    {([1, 2, 3, 4] as const).map((size) => (
                         <button key={size} className={`root-size-option ${rootSize === size ? 'active' : ''}`} type="button" onClick={() => selectRootSize(size)} aria-pressed={rootSize === size}>
-                          {size} {language === 'EN' ? 'letters' : 'letras'}
+                          {size} {language === 'EN' ? size === 1 ? 'letter' : 'letters' : size === 1 ? 'letra' : 'letras'}
                         </button>
                     ))}
                   </div>

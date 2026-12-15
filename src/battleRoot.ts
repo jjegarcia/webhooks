@@ -1,7 +1,7 @@
 type BattleRoot = { value: string; left: string[]; right: string[] }
-export type RootSize = 2 | 3 | 4
+export type RootSize = 1 | 2 | 3 | 4
 export type Side = 'left' | 'right'
-const rootSizes: readonly number[] = [2, 3, 4]
+const rootSizes: readonly number[] = [1, 2, 3, 4]
 
 export function randomBattleRoot(roots: BattleRoot[], random = Math.random, requestedSize?: RootSize): { index: number; size: RootSize; side: Side } {
   const sides: Side[] = ['left', 'right']
@@ -25,7 +25,7 @@ export function randomBattleRoot(roots: BattleRoot[], random = Math.random, requ
   if (availableSides.length === 0) throw new Error('No playable battle roots are available')
 
   const side = availableSides[Math.floor(random() * availableSides.length)]
-  const groups = ([2, 3, 4] as const).map((size) => ({
+  const groups = ([1, 2, 3, 4] as const).map((size) => ({
     size,
     entries: roots
         .map((root, index) => ({ root, index }))
