@@ -1,7 +1,5 @@
 App: https://jjegarcia.github.io/webhooks/
 
-
-
 Practice gives immediate feedback. Ninja and Battle show blue dots for submitted guesses
 without revealing whether they are correct until the round ends. In Ninja, the round
 ends when all hooks on the selected side are found or Stop round is pressed; the
