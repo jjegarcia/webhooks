@@ -34,3 +34,9 @@ test('selects playable one-letter roots when requested', () => {
   ]
   assert.deepEqual(randomBattleRoot(oneLetterRoots, () => 0, 1), { index: 0, size: 1, side: 'left' })
 })
+
+test('excludes the current root when another playable root of the requested size exists', () => {
+  assert.deepEqual(randomBattleRoot(roots, () => 0, 2, 0), { index: 1, size: 2, side: 'right' })
+  assert.deepEqual(randomBattleRoot(roots, () => 0.99, 2, 1), { index: 0, size: 2, side: 'left' })
+  assert.deepEqual(randomBattleRoot(roots, () => 0, 3, 2), { index: 2, size: 3, side: 'right' })
+})

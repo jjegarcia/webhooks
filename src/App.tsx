@@ -50,6 +50,7 @@ const copy = {
     switchSide: 'Switch side',
     noHooksOnSide: 'No hooks on this side. Switch sides or choose another root.',
     nextRoot: 'Next root',
+    restartBattle: 'New root',
     stop: 'Stop round',
     stopped: 'Round finished.',
     start: 'Start round',
@@ -104,6 +105,7 @@ const copy = {
     switchSide: 'Cambiar lado',
     noHooksOnSide: 'No hay ganchos en este lado. Cambia de lado o elige otra raíz.',
     nextRoot: 'Siguiente raíz',
+    restartBattle: 'Nueva raíz',
     stop: 'Terminar ronda',
     stopped: 'Ronda terminada.',
     start: 'Empezar ronda',
@@ -322,6 +324,11 @@ function App() {
     resetRound(nextRoot.index, nextRoot.side)
   }
 
+  const restartBattle = () => {
+    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize, rootIndex)
+    resetRound(nextRoot.index, nextRoot.side)
+  }
+
   const selectRoot = (index: number) => {
     const root = roots[index]
     if (!root) return
@@ -461,15 +468,18 @@ function App() {
               ))}
             </div>
             <div className="mode-description">{isTimed && <><Icon name="clock" />{t.timed}</>}</div>
-            {mode === 'battle' && <label className="battle-size-control">
-              <span>{t.rootLength}</span>
-              <select value={battleRootSize} onChange={(event) => {
-                const size = Number(event.target.value)
-                if (size === 1 || size === 2 || size === 3 || size === 4) selectBattleRootSize(size)
-              }} aria-label={t.rootLength}>
-                {([1, 2, 3, 4] as const).map((size) => <option key={size} value={size}>{size} {language === 'EN' ? size === 1 ? 'letter' : 'letters' : size === 1 ? 'letra' : 'letras'}</option>)}
-              </select>
-            </label>}
+            {mode === 'battle' && <div className="battle-root-controls">
+              <label className="battle-size-control">
+                <span>{t.rootLength}</span>
+                <select value={battleRootSize} onChange={(event) => {
+                  const size = Number(event.target.value)
+                  if (size === 1 || size === 2 || size === 3 || size === 4) selectBattleRootSize(size)
+                }} aria-label={t.rootLength}>
+                  {([1, 2, 3, 4] as const).map((size) => <option key={size} value={size}>{size} {language === 'EN' ? size === 1 ? 'letter' : 'letters' : size === 1 ? 'letra' : 'letras'}</option>)}
+                </select>
+              </label>
+              <button type="button" className="subtle-button" onClick={restartBattle}><Icon name="refresh" />{t.restartBattle}</button>
+            </div>}
           </div>
 
           <div className={`dashboard ${mode === 'battle' ? 'dashboard-no-sidebar' : ''}`}>
