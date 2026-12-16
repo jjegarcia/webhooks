@@ -15,14 +15,10 @@ import { rootsByLanguage } from './roots'
 
 const copy = {
   EN: {
-    tagline: 'Wordplay, one letter at a time.',
     howToPlay: 'How to play',
     practice: 'Practice',
     ninja: 'Ninja',
     battle: 'Battle',
-    practiceTitle: 'A little wordplay goes a long way.',
-    practiceSubtitle: 'Build words around the root. How many hooks can you find?',
-    root: 'YOUR ROOT',
     score: 'SCORE',
     streak: 'STREAK',
     words: 'WORDS',
@@ -30,8 +26,6 @@ const copy = {
     right: 'Build to the right',
     leftHint: 'Add a letter before the root',
     rightHint: 'Add a letter after the root',
-    keyboard: 'Choose a letter',
-    keyboardHint: 'Or use your keyboard',
     hookHints: 'Hook hints',
     hintsOn: 'On',
     hintsOff: 'Off',
@@ -47,7 +41,6 @@ const copy = {
     rightCount: 'Right',
     wrongCount: 'Wrong',
     missedCount: 'Missed',
-    available: 'Available hooks',
     leftHooks: 'BEFORE',
     rightHooks: 'AFTER',
     roots: 'Choose a root',
@@ -64,7 +57,6 @@ const copy = {
     trail: 'Your word trail',
     trailHint: 'Each new word starts with the same root.',
     welcome: '',
-    correct: 'Nice hook! Keep going.',
     incorrect: 'Not quite — try another letter.',
     repeated: 'You already found that hook.',
     completed: 'All hooks found. Brilliant work!',
@@ -72,20 +64,15 @@ const copy = {
     howTitle: 'The art of the hook',
     howBody: 'Start with the highlighted root. Add one letter before it or after it to make a word. Find every hook on one side, then keep going on the other.',
     timed: '40 second round',
-    hint: 'Hint',
     modeNote: 'Choose a mode to make it your own.',
     solved: 'FOUND',
     remaining: 'left to find',
   },
   ES: {
-    tagline: 'Juega con palabras, letra a letra.',
     howToPlay: 'Cómo jugar',
     practice: 'Práctica',
     ninja: 'Ninja',
     battle: 'Batalla',
-    practiceTitle: 'Una letra puede llevarte muy lejos.',
-    practiceSubtitle: 'Crea palabras alrededor de la raíz. ¿Cuántas puedes encontrar?',
-    root: 'TU RAÍZ',
     score: 'PUNTOS',
     streak: 'RACHA',
     words: 'PALABRAS',
@@ -93,8 +80,6 @@ const copy = {
     right: 'Añade a la derecha',
     leftHint: 'Añade una letra antes de la raíz',
     rightHint: 'Añade una letra después de la raíz',
-    keyboard: 'Elige una letra',
-    keyboardHint: 'O usa tu teclado',
     hookHints: 'Pistas de ganchos',
     hintsOn: 'Activadas',
     hintsOff: 'Desactivadas',
@@ -110,7 +95,6 @@ const copy = {
     rightCount: 'Aciertos',
     wrongCount: 'Errores',
     missedCount: 'Sin encontrar',
-    available: 'Ganchos disponibles',
     leftHooks: 'ANTES',
     rightHooks: 'DESPUÉS',
     roots: 'Elige una raíz',
@@ -127,7 +111,6 @@ const copy = {
     trail: 'Tu camino de palabras',
     trailHint: 'Cada palabra nueva empieza con la misma raíz.',
     welcome: '',
-    correct: '¡Buen gancho! Sigue así.',
     incorrect: 'No exactamente. Prueba otra letra.',
     repeated: 'Ya encontraste ese gancho.',
     completed: '¡Encontraste todos los ganchos!',
@@ -135,7 +118,6 @@ const copy = {
     howTitle: 'El arte del gancho',
     howBody: 'Empieza con la raíz resaltada. Añade una letra antes o después para crear una palabra. Encuentra todos los ganchos de un lado y continúa por el otro.',
     timed: 'Ronda de 40 segundos',
-    hint: 'Pista',
     modeNote: 'Elige un modo y hazlo tuyo.',
     solved: 'ENCONTRADAS',
     remaining: 'por encontrar',
@@ -402,7 +384,7 @@ function App() {
       setSide('right')
       setMessage(language === 'EN' ? 'Left side complete — now hook the other side.' : 'Lado izquierdo completo. ¡Vamos al otro!')
     } else {
-      setMessage(t.correct)
+      setMessage('')
     }
   }
 
@@ -446,7 +428,6 @@ function App() {
     setMessage(t.stopped)
   }
 
-  const rootHint = language === 'EN' ? 'Add a letter before or after this root' : 'Añade una letra antes o después de esta raíz'
   const rootSideLabel = (targetSide: Side) => targetSide === 'left'
     ? `_${displayWord(currentRoot.value)}`
     : `${displayWord(currentRoot.value)}_`
@@ -456,7 +437,7 @@ function App() {
         <header className="topbar">
           <a className="brand" href="#" aria-label="Hooks home">
             <span className="brand-mark"><img src={hooksLogo} alt="" /></span>
-            <span className="brand-name">hooks<span>.</span><small>{t.tagline}</small></span>
+            <span className="brand-name">hooks<span>.</span></span>
           </a>
           <div className="topbar-actions">
             <button className="icon-button help-button" aria-label={t.howToPlay} onClick={() => setModal('help')}><Icon name="help" /></button>
@@ -469,14 +450,6 @@ function App() {
         </header>
 
         <main className="page-content">
-          <div className="intro-row">
-            <div className="intro-copy">
-              <div className="eyebrow"><span className="eyebrow-dot" /> THE WORD GAME WITH A TWIST</div>
-              <h1>{t.practiceTitle}</h1>
-              <p>{t.practiceSubtitle}</p>
-            </div>
-          </div>
-
           <AdSenseSlot language={language} />
 
           <div className="mode-row">
@@ -510,24 +483,19 @@ function App() {
               </div>}
 
               <section className="board-card">
-                <div className="board-card-header">
-                  <div className="root-heading">
-                    <div className="root-icon"><Icon name="leaf" /></div>
-                    <div><span className="section-kicker">{t.root}</span><div className="root-subtitle">{rootHint}</div><div className="active-root" aria-label={`${side === 'left' ? t.left : t.right}: ${rootSideLabel(side)}`}>{rootSideLabel(side)}</div></div>
-                  </div>
+                {canControlRound && <div className="board-card-header">
                   <div className="board-actions">
                     {canControlRound && !playing ? (
                         <button className="primary-button compact-button" onClick={handleStart} disabled={!canStart}><span className="play-triangle">▶</span>{seconds === 0 || roundComplete ? t.newRound : t.start}</button>
                     ) : null}
                     {canControlRound && playing && <button className="stop-button" onClick={handleStop} aria-label={t.stop} title={t.stop}><span className="stop-icon" aria-hidden="true" /></button>}
                   </div>
-                </div>
+                </div>}
 
                 <div className="progress-track"><span style={{ width: `${resultsHidden ? 0 : progress}%` }} /></div>
 
                 {(hintsAvailable || revealAnswers) && <section className="side-card hooks-card">
-                  <div className="side-card-title"><div><span className="section-kicker">{revealAnswers ? t.correctAnswers : t.available}</span><h2>{language === 'EN' ? 'The hook board' : 'Tablero de ganchos'}</h2></div><span className="hook-count">{completedCount}<span>/{totalHooks}</span></span></div>
-                  <p className="side-description">{language === 'EN' ? 'Every letter is a new way to grow your word.' : 'Cada letra es una nueva forma de ampliar tu palabra.'}</p>
+                  <div className="side-card-title">{revealAnswers && <span className="section-kicker">{t.correctAnswers}</span>}<span className="hook-count">{completedCount}<span>/{totalHooks}</span></span></div>
                   {(mode === 'practice' || side === 'left') && <div className="hook-list">
                     <div className="hook-list-heading"><span className="hook-direction">←</span><strong aria-label={t.leftHooks}>{rootSideLabel('left')}</strong><span>{currentRoot.left.length - usedHooks.filter((key) => key.startsWith('left:')).length} {t.remaining}</span></div>
                     <div className="hook-letters">
@@ -571,7 +539,7 @@ function App() {
 
                 <div className="keyboard-section">
                   <div className="keyboard-heading">
-                    <div><strong>{t.keyboard}</strong><span>{t.keyboardHint}</span></div>
+                    <span className="active-root" aria-label={`${side === 'left' ? t.left : t.right}: ${rootSideLabel(side)}`}>{rootSideLabel(side)}</span>
                     {hintsAvailable && (
                         <button className="hints-toggle" type="button" aria-pressed={hintsEnabled} onClick={() => setHintsEnabled((value) => !value)}>
                           {t.hookHints}: {hintsEnabled ? t.hintsOn : t.hintsOff}
@@ -689,16 +657,10 @@ function App() {
                       </Fragment>
                   ))}
                 </div>
-                <div className="root-card-footer"><span className="round-leaf"><Icon name="leaf" /></span><span>{language === 'EN' ? 'A new root, a new possibility.' : 'Una raíz nueva, una posibilidad nueva.'}</span></div>
               </section>
 
-              {hintsAvailable && <section className="tip-card">
-                <div className="tip-graphic"><span>✦</span><i /><b /></div>
-                <div className="tip-content"><span className="section-kicker">{t.hint}</span><strong>{language === 'EN' ? 'Look both ways.' : 'Mira a ambos lados.'}</strong><p>{language === 'EN' ? 'Some roots open up on the left. Others have a surprise waiting on the right.' : 'Algunas raíces se amplían a la izquierda. Otras esconden una sorpresa a la derecha.'}</p></div>
-              </section>}
             </aside>}
           </div>
-          <footer className="page-footer"><span>HOOKS<span className="footer-dot">.</span></span><span>{language === 'EN' ? 'Made for curious minds.' : 'Hecho para mentes curiosas.'}</span></footer>
         </main>
 
         {modal && (
