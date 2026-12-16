@@ -397,7 +397,7 @@ function App() {
         setCompletedRoots((value) => value.includes(currentRoot.value) ? value : [...value, currentRoot.value])
       }
       setMessage(t.completed)
-      if (mode !== 'battle') setPlaying(false)
+      if (mode === 'practice') setPlaying(false)
     } else if (!isTimed && sideDone && side === 'left') {
       setSide('right')
       setMessage(language === 'EN' ? 'Left side complete — now hook the other side.' : 'Lado izquierdo completo. ¡Vamos al otro!')
@@ -557,7 +557,7 @@ function App() {
                       <span className="feedback-mark">{feedback === t.incorrect || feedback === t.repeated ? '!' : feedback === t.completed ? '✓' : '✦'}</span>
                       <span>{mode === 'ninja' && !playing && seconds > 0 && totalHooks === 0 ? t.noHooksOnSide : feedback}</span>
                     </>}
-                    {roundComplete && (!resultsHidden || mode !== 'battle') && <button className="next-root-button" onClick={() => {
+                    {roundComplete && !resultsHidden && <button className="next-root-button" onClick={() => {
                       if (mode === 'battle') {
                         nextBattleRoot()
                         return
