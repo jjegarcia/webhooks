@@ -162,7 +162,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .sidebar { display: flex; flex-direction: column; gap: 14px; }
 .side-card { padding: 18px; border: 1px solid #e8ede8; border-radius: 13px; background: #fff; box-shadow: 0 5px 18px rgb(34 57 43 / 3%); }
 .side-card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.side-card-title h2 { margin: 5px 0 0; font: 700 14px/1.3 'Manrope', sans-serif; letter-spacing: -.3px; }
 .hook-count { display: flex; align-items: baseline; gap: 2px; margin-left: auto; color: #4c9562; font: 700 19px 'Manrope', sans-serif; }
 .hook-count > span { color: #abb4ac; font-weight: 500; }
 .hook-list { padding: 13px 0; border-top: 1px solid #eff2ef; }
@@ -180,7 +179,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .root-progress .progress-track { height: 5px; border-radius: 10px; }
 .root-card { padding-bottom: 14px; }
 .root-card .side-card-title { align-items: flex-start; }
-.root-card .side-card-title h2 { max-width: 190px; font-size: 13px; }
 .root-size-control { margin-top: 13px; }
 .root-size-options { display: flex; gap: 5px; margin-top: 7px; }
 .root-size-option { flex: 1; padding: 7px 4px; border: 1px solid #e8ede8; border-radius: 7px; background: #f8faf8; color: #6c7b70; cursor: pointer; font: 600 9px 'Manrope', sans-serif; }

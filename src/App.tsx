@@ -623,7 +623,7 @@ function App() {
 
             {mode !== 'battle' && <aside className="sidebar">
               <section className="side-card root-card">
-                <div className="side-card-title"><div><span className="section-kicker">{t.roots} ({sizedRoots.length})</span><h2>{language === 'EN' ? 'Pick a new starting point' : 'Elige un nuevo comienzo'}</h2></div></div>
+                <div className="side-card-title"><span className="section-kicker">{t.roots} ({sizedRoots.length})</span></div>
                 <div className="root-size-control">
                   <span className="section-kicker">{t.rootLength}</span>
                   <div className="root-size-options" role="group" aria-label={t.rootLength}>
