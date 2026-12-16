@@ -27,11 +27,12 @@ test('Practice counts both sides; Battle never allows switching', () => {
   assert.equal(getRoundRules('battle', root, 'left', false, 40, 0).canSwitchSide, false)
 })
 
-test('Battle accepts guesses after finding every hook until play stops', () => {
+test('Ninja and Battle accept guesses after finding every hook until play stops', () => {
   assert.equal(getRoundRules('battle', root, 'right', true, 20, 1).canSubmit, true)
   assert.equal(getRoundRules('battle', root, 'right', false, 0, 1).canSubmit, false)
   assert.equal(getRoundRules('practice', root, 'left', true, 40, 3).canSubmit, false)
-  assert.equal(getRoundRules('ninja', root, 'right', true, 40, 1).canSubmit, false)
+  assert.equal(getRoundRules('ninja', root, 'right', true, 40, 1).canSubmit, true)
+  assert.equal(getRoundRules('ninja', root, 'right', false, 0, 1).canSubmit, false)
 })
 
 test('Side results count unique guesses and missed hooks only on the selected side', () => {
@@ -47,6 +48,7 @@ test('Side results count unique guesses and missed hooks only on the selected si
 test('Ninja hides results before and during play and reveals them when the round ends', () => {
   assert.equal(areResultsHidden('ninja', false, 40, false), true)
   assert.equal(areResultsHidden('ninja', true, 40, false), true)
+  assert.equal(areResultsHidden('ninja', true, 40, true), true)
   assert.equal(areResultsHidden('ninja', false, 40, true), false)
   assert.equal(areResultsHidden('ninja', false, 0, false), false)
   assert.equal(areResultsHidden('practice', true, 40, false), false)
