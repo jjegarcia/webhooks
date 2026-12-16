@@ -3,16 +3,19 @@ export type RootSize = 1 | 2 | 3 | 4
 export type Side = 'left' | 'right'
 const rootSizes: readonly number[] = [1, 2, 3, 4]
 
-export function randomBattleRoot(roots: BattleRoot[], random = Math.random, requestedSize?: RootSize): { index: number; size: RootSize; side: Side } {
+export function randomBattleRoot(roots: BattleRoot[], random = Math.random, requestedSize?: RootSize, excludeIndex?: number): { index: number; size: RootSize; side: Side } {
   const sides: Side[] = ['left', 'right']
   if (requestedSize !== undefined) {
-    const availableSides = sides.filter((side) => roots.some((root) =>
+    const candidates = roots
+        .map((root, index) => ({ root, index }))
+        .filter(({ root }) => root.value.length === requestedSize && sides.some((side) => root[side].length > 0))
+    const alternatives = candidates.filter(({ index }) => index !== excludeIndex)
+    const eligible = alternatives.length > 0 ? alternatives : candidates
+    const availableSides = sides.filter((side) => eligible.some(({ root }) =>
       root.value.length === requestedSize && root[side].length > 0))
     if (availableSides.length === 0) throw new Error(`No playable ${requestedSize}-letter battle roots are available`)
     const side = availableSides[Math.floor(random() * availableSides.length)]
-    const entries = roots
-        .map((root, index) => ({ root, index }))
-        .filter(({ root }) => root.value.length === requestedSize && root[side].length > 0)
+    const entries = eligible.filter(({ root }) => root[side].length > 0)
     return {
       index: entries[Math.floor(random() * entries.length)].index,
       size: requestedSize,
