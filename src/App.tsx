@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import hooksLogo from '../app/src/main/res/drawable/hooks_logo.png'
+import battleIcon from './assets/battle.png'
+import ninjaIcon from './assets/ninja.png'
 import AdSenseSlot from './AdSenseSlot'
 import { randomBattleRoot } from './battleRoot'
 import type { RootSize, Side } from './battleRoot'
@@ -127,12 +129,6 @@ const copy = {
 }
 
 const timedModes: Mode[] = ['battle']
-const modeIcons: Record<Mode, string> = {
-  practice: '✳',
-  ninja: '◈',
-  battle: '⚔',
-}
-
 function getSavedRootSelection(language: Language): { rootIndex: number; rootSize: RootSize } {
   const roots = rootsByLanguage[language]
   const savedRoot = loadRoot(language, roots)
@@ -146,6 +142,14 @@ function getSavedRootSelection(language: Language): { rootIndex: number; rootSiz
       ? roots.findIndex((root) => root.value.length === rootSize)
       : savedIndex,
   }
+}
+
+function ModeIcon({ mode }: { mode: Mode }) {
+  const common = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const }
+
+  if (mode === 'practice') return <svg {...common}><path d="M12 7v14M12 7c-1.5-2-4-3-8-3v14c4 0 6.5 1 8 3m0-14c1.5-2 4-3 8-3v14c-4 0-6.5 1-8 3" /></svg>
+  if (mode === 'ninja') return <img src={ninjaIcon} alt="" aria-hidden="true" />
+  return <img src={battleIcon} alt="" aria-hidden="true" />
 }
 
 function Icon({ name }: { name: 'spark' | 'clock' | 'arrow' | 'help' | 'leaf' | 'check' | 'refresh' }) {
@@ -463,7 +467,7 @@ function App() {
             <div className="mode-switch" role="group" aria-label="Game mode">
               {(['practice', 'ninja', 'battle'] as Mode[]).map((item) => (
                   <button key={item} className={`mode-option ${mode === item ? 'selected' : ''}`} onClick={() => selectMode(item)} aria-pressed={mode === item}>
-                    <span className={`mode-symbol ${item}`}>{modeIcons[item]}</span>{t[item]}
+                    <span className={`mode-symbol ${item}`}><ModeIcon mode={item} /></span>{t[item]}
                   </button>
               ))}
             </div>

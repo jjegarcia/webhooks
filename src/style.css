@@ -75,9 +75,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .mode-option { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border: 0; border-radius: 8px; background: transparent; color: #69756d; cursor: pointer; font-size: 12px; font-weight: 600; transition: .18s ease; }
 .mode-option:hover { color: #284633; }
 .mode-option.selected { background: white; color: #286843; box-shadow: 0 2px 6px rgb(30 55 38 / 8%); }
-.mode-symbol { color: #819087; font-size: 14px; line-height: 1; }
+.mode-symbol { display: inline-flex; color: #819087; line-height: 1; }
 .mode-option.selected .mode-symbol { color: #4c9a65; }
-.mode-symbol.battle { font-size: 13px; }
+.mode-symbol svg, .mode-symbol img { width: 16px; height: 16px; }
+.mode-symbol img { object-fit: contain; }
 .mode-description { display: flex; gap: 7px; align-items: center; min-height: 20px; color: #89938b; font-size: 11px; }
 .mode-description svg { width: 15px; }
 .ad-slot { min-height: 110px; margin: 0 0 20px; padding: 8px 12px; border: 1px solid #e8ede8; border-radius: 10px; background: rgb(255 255 255 / 75%); }
@@ -247,7 +248,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
   .mode-row { align-items: flex-start; flex-direction: column; gap: 7px; margin-bottom: 13px; }
   .mode-switch { width: 100%; justify-content: space-between; }
   .mode-option { flex: 1; justify-content: center; gap: 5px; padding: 9px 3px; font-size: 10px; }
-  .mode-symbol { font-size: 12px; }
   .mode-description { min-height: 14px; font-size: 9px; }
   .battle-size-control { font-size: 9px; }
   .dashboard { gap: 12px; }
