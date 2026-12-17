@@ -477,7 +477,7 @@ function App() {
             {mode === 'battle' && <div className="battle-root-controls">
               <label className="battle-size-control">
                 <span>{t.rootLength}</span>
-                <select value={battleRootSize} onChange={(event) => {
+                <select value={battleRootSize} disabled={playing} onChange={(event) => {
                   if (event.target.value === 'random') {
                     selectBattleRootSize('random')
                     return
@@ -489,7 +489,7 @@ function App() {
                   {([1, 2, 3, 4] as const).map((size) => <option key={size} value={size}>{size} {language === 'EN' ? size === 1 ? 'letter' : 'letters' : size === 1 ? 'letra' : 'letras'}</option>)}
                 </select>
               </label>
-              <button type="button" className="subtle-button" onClick={restartBattle}><Icon name="refresh" />{t.restartBattle}</button>
+              <button type="button" className="subtle-button" onClick={restartBattle} disabled={playing}><Icon name="refresh" />{t.restartBattle}</button>
             </div>}
           </div>
 

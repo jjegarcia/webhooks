@@ -78,7 +78,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .mode-symbol { display: inline-flex; color: #819087; line-height: 1; }
 .mode-option.selected .mode-symbol { color: #4c9a65; }
 .mode-symbol svg, .mode-symbol img { width: 16px; height: 16px; }
-.mode-symbol img { object-fit: contain; }
+.mode-symbol img { object-fit: contain; mix-blend-mode: multiply; }
 .mode-description { display: flex; gap: 7px; align-items: center; min-height: 20px; color: #89938b; font-size: 11px; }
 .mode-description svg { width: 15px; }
 .ad-slot { min-height: 110px; margin: 0 0 20px; padding: 8px 12px; border: 1px solid #e8ede8; border-radius: 10px; background: rgb(255 255 255 / 75%); }
