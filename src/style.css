@@ -145,7 +145,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .key-dot.right { right: 4px; }
 .key-dot.correct, .legend-dot.correct { background: #278445; }
 .key-dot.wrong, .legend-dot.wrong { background: #cf3e3e; }
-.key-dot.unguessed, .legend-dot.unguessed { background: #808890; }
+.key-dot.unguessed, .legend-dot.unguessed { background: #8b5cf6; }
 .key-dot.submitted, .legend-dot.submitted, .root-chip-dot.submitted { background: #3478ce; }
 .keyboard-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin-top: 12px; }
 .keyboard-footer > span { display: flex; align-items: center; gap: 5px; color: #959e97; font-size: 8px; }
