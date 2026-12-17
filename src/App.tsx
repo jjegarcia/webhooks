@@ -4,7 +4,7 @@ import battleIcon from './assets/battle.png'
 import ninjaIcon from './assets/ninja.png'
 import AdSenseSlot from './AdSenseSlot'
 import { randomBattleRoot } from './battleRoot'
-import type { RootSize, Side } from './battleRoot'
+import type { BattleRootSize, RootSize, Side } from './battleRoot'
 import { displayWord, keyLabel, keyboardKeys, physicalKey } from './keyboard'
 import type { Language } from './keyboard'
 import { loadLanguage, saveLanguage } from './languagePreference'
@@ -53,6 +53,7 @@ const copy = {
     noHooksOnSide: 'No hooks on this side. Switch sides or choose another root.',
     nextRoot: 'Next root',
     restartBattle: 'New root',
+    randomRootSize: 'Random size',
     stop: 'Stop round',
     stopped: 'Round finished.',
     start: 'Start round',
@@ -108,6 +109,7 @@ const copy = {
     noHooksOnSide: 'No hay ganchos en este lado. Cambia de lado o elige otra raíz.',
     nextRoot: 'Siguiente raíz',
     restartBattle: 'Nueva raíz',
+    randomRootSize: 'Tamaño aleatorio',
     stop: 'Terminar ronda',
     stopped: 'Ronda terminada.',
     start: 'Empezar ronda',
@@ -169,7 +171,7 @@ function App() {
   const [mode, setMode] = useState<Mode>('practice')
   const [initialRootSelection] = useState(() => getSavedRootSelection(language))
   const [rootSize, setRootSize] = useState<RootSize>(initialRootSelection.rootSize)
-  const [battleRootSize, setBattleRootSize] = useState<RootSize>(loadBattleRootSize)
+  const [battleRootSize, setBattleRootSize] = useState<BattleRootSize>(loadBattleRootSize)
   const [rootIndex, setRootIndex] = useState(initialRootSelection.rootIndex)
   const [attemptedRoots, setAttemptedRoots] = useState<string[]>([])
   const [completedRoots, setCompletedRoots] = useState<string[]>([])
@@ -240,7 +242,7 @@ function App() {
   const selectMode = (nextMode: Mode) => {
     setMode(nextMode)
     if (nextMode === 'battle') {
-      const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize)
+      const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize)
       setRootIndex(nextRoot.index)
       setSide(nextRoot.side)
     } else {
@@ -272,7 +274,7 @@ function App() {
 
   const newRound = () => {
     if (mode === 'battle') {
-      const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize)
+      const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize, rootIndex)
       resetRound(nextRoot.index, nextRoot.side)
     } else {
       resetRound()
@@ -280,7 +282,7 @@ function App() {
   }
 
   const nextBattleRoot = () => {
-    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize)
+    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize, rootIndex)
     setRootIndex(nextRoot.index)
     setSide(nextRoot.side)
     setUsedHooks([])
@@ -301,7 +303,7 @@ function App() {
     setBestStreak(0)
     setMisses(0)
     if (mode === 'battle') {
-      const nextRoot = randomBattleRoot(nextRoots, Math.random, battleRootSize)
+      const nextRoot = randomBattleRoot(nextRoots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize)
       resetRound(nextRoot.index, nextRoot.side)
     } else {
       const nextRootIndex = nextRoots.findIndex((root) => root.value.length === rootSize)
@@ -321,15 +323,15 @@ function App() {
     resetRound(firstRootIndex)
   }
 
-  const selectBattleRootSize = (size: RootSize) => {
-    const nextRoot = randomBattleRoot(roots, Math.random, size)
+  const selectBattleRootSize = (size: BattleRootSize) => {
+    const nextRoot = randomBattleRoot(roots, Math.random, size === 'random' ? undefined : size, rootIndex)
     setBattleRootSize(size)
     saveBattleRootSize(size)
     resetRound(nextRoot.index, nextRoot.side)
   }
 
   const restartBattle = () => {
-    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize, rootIndex)
+    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize, rootIndex)
     resetRound(nextRoot.index, nextRoot.side)
   }
 
@@ -476,9 +478,14 @@ function App() {
               <label className="battle-size-control">
                 <span>{t.rootLength}</span>
                 <select value={battleRootSize} onChange={(event) => {
+                  if (event.target.value === 'random') {
+                    selectBattleRootSize('random')
+                    return
+                  }
                   const size = Number(event.target.value)
                   if (size === 1 || size === 2 || size === 3 || size === 4) selectBattleRootSize(size)
                 }} aria-label={t.rootLength}>
+                  <option value="random">{t.randomRootSize}</option>
                   {([1, 2, 3, 4] as const).map((size) => <option key={size} value={size}>{size} {language === 'EN' ? size === 1 ? 'letter' : 'letters' : size === 1 ? 'letra' : 'letras'}</option>)}
                 </select>
               </label>
