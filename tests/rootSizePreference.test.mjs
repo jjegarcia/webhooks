@@ -28,6 +28,8 @@ test('saves the battle root size separately for use after reload', () => {
   saveBattleRootSize(1, storage)
   assert.equal(loadRootSize(storage), 3)
   assert.equal(loadBattleRootSize(storage), 1)
+  saveBattleRootSize('random', storage)
+  assert.equal(loadBattleRootSize(storage), 'random')
 })
 
 test('falls back to two-letter roots and reports unavailable or invalid storage', () => {

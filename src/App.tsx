@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import hooksLogo from '../app/src/main/res/drawable/hooks_logo.png'
+import battleIcon from './assets/battle.png'
+import ninjaIcon from './assets/ninja.png'
 import AdSenseSlot from './AdSenseSlot'
 import { randomBattleRoot } from './battleRoot'
-import type { RootSize, Side } from './battleRoot'
+import type { BattleRootSize, RootSize, Side } from './battleRoot'
 import { displayWord, keyLabel, keyboardKeys, physicalKey } from './keyboard'
 import type { Language } from './keyboard'
 import { loadLanguage, saveLanguage } from './languagePreference'
@@ -51,6 +53,7 @@ const copy = {
     noHooksOnSide: 'No hooks on this side. Switch sides or choose another root.',
     nextRoot: 'Next root',
     restartBattle: 'New root',
+    randomRootSize: 'Random size',
     stop: 'Stop round',
     stopped: 'Round finished.',
     start: 'Start round',
@@ -106,6 +109,7 @@ const copy = {
     noHooksOnSide: 'No hay ganchos en este lado. Cambia de lado o elige otra raíz.',
     nextRoot: 'Siguiente raíz',
     restartBattle: 'Nueva raíz',
+    randomRootSize: 'Tamaño aleatorio',
     stop: 'Terminar ronda',
     stopped: 'Ronda terminada.',
     start: 'Empezar ronda',
@@ -127,12 +131,6 @@ const copy = {
 }
 
 const timedModes: Mode[] = ['battle']
-const modeIcons: Record<Mode, string> = {
-  practice: '✳',
-  ninja: '◈',
-  battle: '⚔',
-}
-
 function getSavedRootSelection(language: Language): { rootIndex: number; rootSize: RootSize } {
   const roots = rootsByLanguage[language]
   const savedRoot = loadRoot(language, roots)
@@ -146,6 +144,14 @@ function getSavedRootSelection(language: Language): { rootIndex: number; rootSiz
       ? roots.findIndex((root) => root.value.length === rootSize)
       : savedIndex,
   }
+}
+
+function ModeIcon({ mode }: { mode: Mode }) {
+  const common = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const }
+
+  if (mode === 'practice') return <svg {...common}><path d="M12 7v14M12 7c-1.5-2-4-3-8-3v14c4 0 6.5 1 8 3m0-14c1.5-2 4-3 8-3v14c-4 0-6.5 1-8 3" /></svg>
+  if (mode === 'ninja') return <img src={ninjaIcon} alt="" aria-hidden="true" />
+  return <img src={battleIcon} alt="" aria-hidden="true" />
 }
 
 function Icon({ name }: { name: 'spark' | 'clock' | 'arrow' | 'help' | 'leaf' | 'check' | 'refresh' }) {
@@ -165,7 +171,7 @@ function App() {
   const [mode, setMode] = useState<Mode>('practice')
   const [initialRootSelection] = useState(() => getSavedRootSelection(language))
   const [rootSize, setRootSize] = useState<RootSize>(initialRootSelection.rootSize)
-  const [battleRootSize, setBattleRootSize] = useState<RootSize>(loadBattleRootSize)
+  const [battleRootSize, setBattleRootSize] = useState<BattleRootSize>(loadBattleRootSize)
   const [rootIndex, setRootIndex] = useState(initialRootSelection.rootIndex)
   const [attemptedRoots, setAttemptedRoots] = useState<string[]>([])
   const [completedRoots, setCompletedRoots] = useState<string[]>([])
@@ -236,7 +242,7 @@ function App() {
   const selectMode = (nextMode: Mode) => {
     setMode(nextMode)
     if (nextMode === 'battle') {
-      const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize)
+      const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize)
       setRootIndex(nextRoot.index)
       setSide(nextRoot.side)
     } else {
@@ -268,7 +274,7 @@ function App() {
 
   const newRound = () => {
     if (mode === 'battle') {
-      const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize)
+      const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize, rootIndex)
       resetRound(nextRoot.index, nextRoot.side)
     } else {
       resetRound()
@@ -276,7 +282,7 @@ function App() {
   }
 
   const nextBattleRoot = () => {
-    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize)
+    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize, rootIndex)
     setRootIndex(nextRoot.index)
     setSide(nextRoot.side)
     setUsedHooks([])
@@ -297,7 +303,7 @@ function App() {
     setBestStreak(0)
     setMisses(0)
     if (mode === 'battle') {
-      const nextRoot = randomBattleRoot(nextRoots, Math.random, battleRootSize)
+      const nextRoot = randomBattleRoot(nextRoots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize)
       resetRound(nextRoot.index, nextRoot.side)
     } else {
       const nextRootIndex = nextRoots.findIndex((root) => root.value.length === rootSize)
@@ -317,15 +323,15 @@ function App() {
     resetRound(firstRootIndex)
   }
 
-  const selectBattleRootSize = (size: RootSize) => {
-    const nextRoot = randomBattleRoot(roots, Math.random, size)
+  const selectBattleRootSize = (size: BattleRootSize) => {
+    const nextRoot = randomBattleRoot(roots, Math.random, size === 'random' ? undefined : size, rootIndex)
     setBattleRootSize(size)
     saveBattleRootSize(size)
     resetRound(nextRoot.index, nextRoot.side)
   }
 
   const restartBattle = () => {
-    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize, rootIndex)
+    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize, rootIndex)
     resetRound(nextRoot.index, nextRoot.side)
   }
 
@@ -463,7 +469,7 @@ function App() {
             <div className="mode-switch" role="group" aria-label="Game mode">
               {(['practice', 'ninja', 'battle'] as Mode[]).map((item) => (
                   <button key={item} className={`mode-option ${mode === item ? 'selected' : ''}`} onClick={() => selectMode(item)} aria-pressed={mode === item}>
-                    <span className={`mode-symbol ${item}`}>{modeIcons[item]}</span>{t[item]}
+                    <span className={`mode-symbol ${item}`}><ModeIcon mode={item} /></span>{t[item]}
                   </button>
               ))}
             </div>
@@ -472,9 +478,14 @@ function App() {
               <label className="battle-size-control">
                 <span>{t.rootLength}</span>
                 <select value={battleRootSize} onChange={(event) => {
+                  if (event.target.value === 'random') {
+                    selectBattleRootSize('random')
+                    return
+                  }
                   const size = Number(event.target.value)
                   if (size === 1 || size === 2 || size === 3 || size === 4) selectBattleRootSize(size)
                 }} aria-label={t.rootLength}>
+                  <option value="random">{t.randomRootSize}</option>
                   {([1, 2, 3, 4] as const).map((size) => <option key={size} value={size}>{size} {language === 'EN' ? size === 1 ? 'letter' : 'letters' : size === 1 ? 'letra' : 'letras'}</option>)}
                 </select>
               </label>
