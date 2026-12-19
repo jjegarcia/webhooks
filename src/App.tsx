@@ -458,7 +458,6 @@ function App() {
             <button className="language-toggle" onClick={changeLanguage} aria-label="Change language">
               <span className="language-globe">◎</span>{language}<span className="chevron">⌄</span>
             </button>
-            <span className="avatar" aria-label="Guest player">G</span>
           </div>
         </header>
 

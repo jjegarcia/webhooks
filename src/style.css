@@ -60,7 +60,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .language-toggle { display: flex; align-items: center; gap: 7px; color: #49564d; font-size: 12px; font-weight: 700; }
 .language-globe { font-size: 18px; color: #6d9477; }
 .chevron { margin-left: 1px; color: #909890; font-size: 17px; }
-.avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #39704e; background: #e2efe5; font: 700 13px 'Manrope', sans-serif; }
 
 .page-content { max-width: 1380px; margin: 0 auto; padding: 50px 42px 25px; }
 .section-kicker, .stat-label { color: #819087; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; }
@@ -242,7 +241,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
   .topbar-divider { height: 22px; }
   .language-toggle { gap: 4px; font-size: 10px; }
   .language-globe { font-size: 16px; }
-  .avatar { width: 30px; height: 30px; }
   .page-content { padding: 32px 15px 18px; }
   .player-note { display: none; }
   .mode-row { align-items: flex-start; flex-direction: column; gap: 7px; margin-bottom: 13px; }
