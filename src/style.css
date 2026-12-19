@@ -165,6 +165,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .side-card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .hook-count { display: flex; align-items: baseline; gap: 2px; margin-left: auto; color: #4c9562; font: 700 19px 'Manrope', sans-serif; }
 .hook-count > span { color: #abb4ac; font-weight: 500; }
+.results-visibility-toggle { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #7d8b80; cursor: pointer; }
+.results-visibility-toggle:hover { background: #eff5f0; color: #357a4c; }
+.results-visibility-toggle:focus-visible { outline: 2px solid #85c89f; outline-offset: 2px; }
+.results-visibility-toggle svg { width: 16px; height: 16px; }
 .hook-list { padding: 13px 0; border-top: 1px solid #eff2ef; }
 .hook-list-heading { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
 .hook-direction { color: #709b79; font-size: 14px; }

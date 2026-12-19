@@ -54,6 +54,8 @@ const copy = {
     nextRoot: 'Next root',
     restartBattle: 'New root',
     randomRootSize: 'Random size',
+    hideResults: 'Hide results',
+    showResults: 'Show results',
     stop: 'Stop round',
     stopped: 'Round finished.',
     start: 'Start round',
@@ -110,6 +112,8 @@ const copy = {
     nextRoot: 'Siguiente raíz',
     restartBattle: 'Nueva raíz',
     randomRootSize: 'Tamaño aleatorio',
+    hideResults: 'Ocultar resultados',
+    showResults: 'Mostrar resultados',
     stop: 'Terminar ronda',
     stopped: 'Ronda terminada.',
     start: 'Empezar ronda',
@@ -154,7 +158,7 @@ function ModeIcon({ mode }: { mode: Mode }) {
   return <img src={battleIcon} alt="" aria-hidden="true" />
 }
 
-function Icon({ name }: { name: 'spark' | 'clock' | 'arrow' | 'help' | 'leaf' | 'check' | 'refresh' }) {
+function Icon({ name }: { name: 'spark' | 'clock' | 'arrow' | 'help' | 'leaf' | 'check' | 'refresh' | 'eye' | 'eyeOff' }) {
   const common = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const }
 
   if (name === 'clock') return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
@@ -162,6 +166,8 @@ function Icon({ name }: { name: 'spark' | 'clock' | 'arrow' | 'help' | 'leaf' | 
   if (name === 'help') return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.8-2.4 2-2.4 4M12 17.5v.1" /></svg>
   if (name === 'check') return <svg {...common}><path d="m5 12 4 4L19 6" /></svg>
   if (name === 'refresh') return <svg {...common}><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.5 9A7 7 0 0 1 17 6.5L20 12M4 12l3 5.5A7 7 0 0 0 18.5 15" /></svg>
+  if (name === 'eye') return <svg {...common}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+  if (name === 'eyeOff') return <svg {...common}><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 3-.4" /></svg>
   if (name === 'leaf') return <svg {...common}><path d="M20 4c-8 0-14 3.8-14 10a6 6 0 0 0 6 6c6.2 0 8-7 8-16Z" /><path d="M4 21c3-5 7-8 12-11" /></svg>
   return <svg {...common}><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3ZM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></svg>
 }
@@ -177,6 +183,7 @@ function App() {
   const [completedRoots, setCompletedRoots] = useState<string[]>([])
   const [side, setSide] = useState<Side>('left')
   const [hintsEnabled, setHintsEnabled] = useState(false)
+  const [practiceResultsVisible, setPracticeResultsVisible] = useState(true)
   const [usedHooks, setUsedHooks] = useState<string[]>([])
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([])
   const [trail, setTrail] = useState<string[]>([])
@@ -515,7 +522,19 @@ function App() {
                 <div className="progress-track"><span style={{ width: `${resultsHidden ? 0 : progress}%` }} /></div>
 
                 {(hintsAvailable || revealAnswers) && <section className="side-card hooks-card">
-                  <div className="side-card-title">{revealAnswers && <span className="section-kicker">{t.correctAnswers}</span>}<span className="hook-count">{completedCount}<span>/{totalHooks}</span></span></div>
+                  <div className="side-card-title">
+                    {revealAnswers && <span className="section-kicker">{t.correctAnswers}</span>}
+                    <span className="hook-count">{completedCount}<span>/{totalHooks}</span></span>
+                    {mode === 'practice' && <button
+                      type="button"
+                      className="results-visibility-toggle"
+                      aria-label={practiceResultsVisible ? t.hideResults : t.showResults}
+                      aria-expanded={practiceResultsVisible}
+                      aria-controls="practice-results-content"
+                      onClick={() => setPracticeResultsVisible((visible) => !visible)}
+                    ><Icon name={practiceResultsVisible ? 'eyeOff' : 'eye'} /></button>}
+                  </div>
+                  <div id={mode === 'practice' ? 'practice-results-content' : undefined} hidden={mode === 'practice' && !practiceResultsVisible}>
                   {(mode === 'practice' || side === 'left') && <div className="hook-list">
                     <div className="hook-list-heading"><span className="hook-direction">←</span><strong aria-label={t.leftHooks}>{rootSideLabel('left')}</strong><span>{currentRoot.left.length - usedHooks.filter((key) => key.startsWith('left:')).length} {t.remaining}</span></div>
                     <div className="hook-letters">
@@ -537,6 +556,7 @@ function App() {
                     </div>
                   </div>}
                   <div className="root-progress"><div className="progress-copy"><span>{t.solved}</span><strong>{Math.round(progress)}%</strong></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div></div>
+                  </div>
                 </section>}
 
                 <div className="round-feedback">
