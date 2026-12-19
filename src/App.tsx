@@ -400,9 +400,11 @@ function App() {
       }
       setMessage(t.completed)
       if (mode === 'practice') setPlaying(false)
-    } else if (!isTimed && sideDone && side === 'left') {
-      setSide('right')
-      setMessage(language === 'EN' ? 'Left side complete — now hook the other side.' : 'Lado izquierdo completo. ¡Vamos al otro!')
+    } else if (mode === 'practice' && sideDone) {
+      setSide(side === 'left' ? 'right' : 'left')
+      setMessage(language === 'EN'
+        ? `${side === 'left' ? 'Left' : 'Right'} side complete — now hook the other side.`
+        : `Lado ${side === 'left' ? 'izquierdo' : 'derecho'} completo. ¡Vamos al otro!`)
     } else {
       setMessage('')
     }
