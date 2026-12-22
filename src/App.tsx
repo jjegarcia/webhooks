@@ -288,17 +288,6 @@ function App() {
     }
   }
 
-  const nextBattleRoot = () => {
-    const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize, rootIndex)
-    setRootIndex(nextRoot.index)
-    setSide(nextRoot.side)
-    setUsedHooks([])
-    setWrongGuesses([])
-    setTrail([])
-    setMessage(t.welcome)
-    setStreak(0)
-  }
-
   const changeLanguage = () => {
     const nextLanguage = language === 'EN' ? 'ES' : 'EN'
     const nextRoots = rootsByLanguage[nextLanguage]
@@ -567,11 +556,7 @@ function App() {
                       <span className="feedback-mark">{feedback === t.incorrect || feedback === t.repeated ? '!' : feedback === t.completed ? '✓' : '✦'}</span>
                       <span>{mode === 'ninja' && !playing && seconds > 0 && totalHooks === 0 ? t.noHooksOnSide : feedback}</span>
                     </>}
-                    {roundComplete && !resultsHidden && <button className="next-root-button" onClick={() => {
-                      if (mode === 'battle') {
-                        nextBattleRoot()
-                        return
-                      }
+                    {mode !== 'battle' && roundComplete && !resultsHidden && <button className="next-root-button" onClick={() => {
                       const currentSizeIndex = sizedRoots.findIndex(({ index }) => index === rootIndex)
                       const nextRoot = sizedRoots[(currentSizeIndex + 1) % sizedRoots.length]
                       if (nextRoot) selectRoot(nextRoot.index)
