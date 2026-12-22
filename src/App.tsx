@@ -2,7 +2,10 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import hooksLogo from '../app/src/main/res/drawable/hooks_logo.png'
 import battleIcon from './assets/battle.png'
 import ninjaIcon from './assets/ninja.png'
-import AdSenseSlot from './AdSenseSlot'
+import AdSenseSlot, { adsConfigured } from './AdSenseSlot'
+import { analyticsConsentKey, createAnalytics, loadAnalyticsConsent, saveAnalyticsConsent } from './analytics'
+import type { AnalyticsConsent } from './analytics'
+import { loadConsent, saveConsent } from './consentPreference'
 import { randomBattleRoot } from './battleRoot'
 import type { BattleRootSize, RootSize, Side } from './battleRoot'
 import { displayWord, keyLabel, keyboardKeys, physicalKey } from './keyboard'
@@ -73,6 +76,19 @@ const copy = {
     modeNote: 'Choose a mode to make it your own.',
     solved: 'FOUND',
     remaining: 'left to find',
+    analyticsSettings: 'Privacy settings',
+    analyticsNotice: 'Allow Google Analytics to measure visits and game activity?',
+    analyticsAccept: 'Allow analytics',
+    analyticsReject: 'Reject analytics',
+    advertisingNotice: 'Allow Google AdSense to use cookies and data to show advertising, including personalized ads?',
+    advertisingAccept: 'Allow advertising',
+    advertisingReject: 'Reject advertising',
+    consentAccepted: 'Allowed',
+    consentRejected: 'Rejected',
+    consentUndecided: 'Not decided',
+    analyticsClose: 'Close',
+    analyticsSaveError: 'Could not save your preference. A previous choice may return after a reload. Check your browser storage settings and try again.',
+    advertisingSaveError: 'Could not save your advertising preference. Ads are hidden, but the advertising script may still run until the page is reloaded. Check browser storage and try again before reloading.',
   },
   ES: {
     howToPlay: 'Cómo jugar',
@@ -131,10 +147,25 @@ const copy = {
     modeNote: 'Elige un modo y hazlo tuyo.',
     solved: 'ENCONTRADAS',
     remaining: 'por encontrar',
+    analyticsSettings: 'Configuración de privacidad',
+    analyticsNotice: '¿Permites que Google Analytics mida las visitas y la actividad del juego?',
+    analyticsAccept: 'Permitir analítica',
+    analyticsReject: 'Rechazar analítica',
+    advertisingNotice: '¿Permites que Google AdSense use cookies y datos para mostrar publicidad, incluidos anuncios personalizados?',
+    advertisingAccept: 'Permitir publicidad',
+    advertisingReject: 'Rechazar publicidad',
+    consentAccepted: 'Permitida',
+    consentRejected: 'Rechazada',
+    consentUndecided: 'Sin decidir',
+    analyticsClose: 'Cerrar',
+    analyticsSaveError: 'No se pudo guardar tu preferencia. Una elección anterior podría volver al recargar la página. Revisa el almacenamiento del navegador e inténtalo de nuevo.',
+    advertisingSaveError: 'No se pudo guardar tu preferencia de publicidad. Los anuncios están ocultos, pero el script de publicidad podría seguir funcionando hasta recargar la página. Revisa el almacenamiento e inténtalo de nuevo antes de recargar.',
   },
 }
 
 const timedModes: Mode[] = ['battle']
+const analytics = createAnalytics(import.meta.env.VITE_GA4_MEASUREMENT_ID, window, document)
+const advertisingConsentKey = 'hooks.advertisingConsent'
 function getSavedRootSelection(language: Language): { rootIndex: number; rootSize: RootSize } {
   const roots = rootsByLanguage[language]
   const savedRoot = loadRoot(language, roots)
@@ -174,6 +205,12 @@ function Icon({ name }: { name: 'spark' | 'clock' | 'arrow' | 'help' | 'leaf' | 
 
 function App() {
   const [language, setLanguage] = useState<Language>(loadLanguage)
+  const [analyticsConsent, setAnalyticsConsent] = useState<AnalyticsConsent | null>(loadAnalyticsConsent)
+  const [advertisingConsent, setAdvertisingConsent] = useState<AnalyticsConsent | null>(() => loadConsent(advertisingConsentKey))
+  const [analyticsSettingsOpen, setAnalyticsSettingsOpen] = useState(false)
+  const [analyticsSaveFailed, setAnalyticsSaveFailed] = useState(false)
+  const [advertisingSaveFailed, setAdvertisingSaveFailed] = useState(false)
+  const advertisingWasLoaded = useRef(adsConfigured && advertisingConsent === 'accepted')
   const [mode, setMode] = useState<Mode>('practice')
   const [initialRootSelection] = useState(() => getSavedRootSelection(language))
   const [rootSize, setRootSize] = useState<RootSize>(initialRootSelection.rootSize)
@@ -196,6 +233,7 @@ function App() {
   const [seconds, setSeconds] = useState(40)
   const [modal, setModal] = useState<'help' | null>(null)
   const rootPickerRef = useRef<HTMLDivElement>(null)
+  const practiceRoundStarted = useRef(false)
 
   const t = copy[language]
   const roots = rootsByLanguage[language]
@@ -232,21 +270,47 @@ function App() {
   }, [currentRoot, side, usedHooks])
 
   useEffect(() => {
-    if (!isTimed || !playing || seconds <= 0) return
-    const interval = window.setInterval(() => {
-      setSeconds((value) => {
-        if (value <= 1) {
-          setPlaying(false)
-          setMessage(t.timeUp)
-          return 0
+    if (analyticsConsent === 'accepted') analytics.enable()
+    else analytics.disable()
+  }, [analyticsConsent])
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === analyticsConsentKey || event.key === null) {
+        const consent = loadAnalyticsConsent()
+        if (consent !== 'accepted') analytics.disable()
+        setAnalyticsConsent(consent)
+      }
+      if (event.key === advertisingConsentKey || event.key === null) {
+        const consent = loadConsent(advertisingConsentKey)
+        if (advertisingWasLoaded.current && consent !== 'accepted') {
+          window.location.reload()
+          return
         }
-        return value - 1
-      })
+        if (adsConfigured && consent === 'accepted') advertisingWasLoaded.current = true
+        setAdvertisingConsent(consent)
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  useEffect(() => {
+    if (!isTimed || !playing || seconds <= 0) return
+    const timer = window.setTimeout(() => {
+      if (seconds === 1) {
+        setPlaying(false)
+        setMessage(t.timeUp)
+        analytics.event('round_ended', { mode: 'battle', reason: 'timeout' })
+      }
+      setSeconds(seconds - 1)
     }, 1000)
-    return () => window.clearInterval(interval)
+    return () => window.clearTimeout(timer)
   }, [isTimed, playing, seconds, t.timeUp])
 
   const selectMode = (nextMode: Mode) => {
+    analytics.event('mode_selected', { mode: nextMode })
+    practiceRoundStarted.current = false
     setMode(nextMode)
     if (nextMode === 'battle') {
       const nextRoot = randomBattleRoot(roots, Math.random, battleRootSize === 'random' ? undefined : battleRootSize)
@@ -268,6 +332,7 @@ function App() {
   }
 
   const resetRound = (nextRootIndex = rootIndex, nextSide: Side = 'left') => {
+    practiceRoundStarted.current = false
     setRootIndex(nextRootIndex)
     setUsedHooks([])
     setWrongGuesses([])
@@ -360,6 +425,10 @@ function App() {
       setMessage(t.repeated)
       return
     }
+    if (mode === 'practice' && !practiceRoundStarted.current) {
+      practiceRoundStarted.current = true
+      analytics.event('round_started', { mode })
+    }
     setAttemptedRoots((value) => value.includes(currentRoot.value) ? value : [...value, currentRoot.value])
     if (!possibleLetters.includes(letter)) {
       setWrongGuesses((value) => value.includes(key) ? value : [...value, key])
@@ -388,7 +457,10 @@ function App() {
         setCompletedRoots((value) => value.includes(currentRoot.value) ? value : [...value, currentRoot.value])
       }
       setMessage(t.completed)
-      if (mode === 'practice') setPlaying(false)
+      if (mode === 'practice') {
+        setPlaying(false)
+        analytics.event('round_ended', { mode, reason: 'completed' })
+      }
     } else if (mode === 'practice' && sideDone) {
       setSide(side === 'left' ? 'right' : 'left')
       setMessage(language === 'EN'
@@ -431,13 +503,51 @@ function App() {
     if (seconds === 0 || roundComplete) newRound()
     setPlaying(true)
     setMessage('')
+    analytics.event('round_started', { mode })
   }
 
   const handleStop = () => {
+    analytics.event('round_ended', { mode, reason: 'stopped' })
     setPlaying(false)
     setSeconds(0)
     setMessage(t.stopped)
   }
+
+  const chooseAnalyticsConsent = (consent: AnalyticsConsent) => {
+    if (!saveAnalyticsConsent(consent)) {
+      if (consent === 'rejected') {
+        analytics.disable()
+        setAnalyticsConsent('rejected')
+      }
+      setAnalyticsSaveFailed(true)
+      setAnalyticsSettingsOpen(true)
+      return
+    }
+    if (consent === 'rejected') analytics.disable()
+    else analytics.enable()
+    setAnalyticsConsent(consent)
+    setAnalyticsSaveFailed(false)
+  }
+
+  const chooseAdvertisingConsent = (consent: AnalyticsConsent) => {
+    if (!saveConsent(advertisingConsentKey, consent)) {
+      if (consent === 'rejected') setAdvertisingConsent('rejected')
+      setAdvertisingSaveFailed(true)
+      setAnalyticsSettingsOpen(true)
+      return
+    }
+    setAdvertisingSaveFailed(false)
+    if (consent === 'rejected' && advertisingWasLoaded.current) {
+      window.location.reload()
+      return
+    }
+    if (consent === 'accepted') advertisingWasLoaded.current = true
+    setAdvertisingConsent(consent)
+  }
+
+  const privacyConfigured = analytics.configured || adsConfigured
+  const privacyDecided = (!analytics.configured || analyticsConsent !== null) && (!adsConfigured || advertisingConsent !== null)
+  const consentStatus = (consent: AnalyticsConsent | null) => consent === 'accepted' ? t.consentAccepted : consent === 'rejected' ? t.consentRejected : t.consentUndecided
 
   const rootSideLabel = (targetSide: Side) => targetSide === 'left'
     ? `_${displayWord(currentRoot.value)}`
@@ -460,7 +570,7 @@ function App() {
         </header>
 
         <main className="page-content">
-          <AdSenseSlot language={language} />
+          {advertisingConsent === 'accepted' && <AdSenseSlot language={language} />}
 
           <div className="mode-row">
             <div className="mode-switch" role="group" aria-label="Game mode">
@@ -689,6 +799,29 @@ function App() {
             </aside>}
           </div>
         </main>
+
+        {privacyConfigured && <div className="analytics-settings">
+          <button type="button" className="analytics-settings-button" onClick={() => setAnalyticsSettingsOpen(true)}>{t.analyticsSettings}</button>
+        </div>}
+        {privacyConfigured && (!privacyDecided || analyticsSettingsOpen || analyticsSaveFailed || advertisingSaveFailed) && <section className="analytics-banner" aria-label={t.analyticsSettings}>
+          {analytics.configured && <div className="consent-section">
+            <p>{t.analyticsNotice} <strong>{consentStatus(analyticsConsent)}</strong></p>
+            {analyticsSaveFailed && <p className="analytics-error" role="alert">{t.analyticsSaveError}</p>}
+            <div className="analytics-actions">
+              <button type="button" className="subtle-button" aria-pressed={analyticsConsent === 'accepted'} onClick={() => chooseAnalyticsConsent('accepted')}>{t.analyticsAccept}</button>
+              <button type="button" className="subtle-button" aria-pressed={analyticsConsent === 'rejected'} onClick={() => chooseAnalyticsConsent('rejected')}>{t.analyticsReject}</button>
+            </div>
+          </div>}
+          {adsConfigured && <div className="consent-section">
+            <p>{t.advertisingNotice} <strong>{consentStatus(advertisingConsent)}</strong></p>
+            {advertisingSaveFailed && <p className="analytics-error" role="alert">{t.advertisingSaveError}</p>}
+            <div className="analytics-actions">
+              <button type="button" className="subtle-button" aria-pressed={advertisingConsent === 'accepted'} onClick={() => chooseAdvertisingConsent('accepted')}>{t.advertisingAccept}</button>
+              <button type="button" className="subtle-button" aria-pressed={advertisingConsent === 'rejected'} onClick={() => chooseAdvertisingConsent('rejected')}>{t.advertisingReject}</button>
+            </div>
+          </div>}
+          {privacyDecided && !analyticsSaveFailed && !advertisingSaveFailed && <button type="button" className="subtle-button consent-close" onClick={() => setAnalyticsSettingsOpen(false)}>{t.analyticsClose}</button>}
+        </section>}
 
         {modal && (
             <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null) }}>
