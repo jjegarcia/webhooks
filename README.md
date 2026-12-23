@@ -44,17 +44,17 @@ domain-level setup requirements.
 
 ## Google Analytics
 
-1. In Google Analytics, create a GA4 property and a web data stream for the
-   website. Copy its measurement ID, which starts with `G-`.
-2. Under **Settings → Secrets and variables → Actions → Variables** in this
-   repository, add `VITE_GA4_MEASUREMENT_ID` with that ID. It is a public
-   identifier included in the website, not a secret. For local development, set
-   the same variable in an uncommitted `.env.local` file.
-3. Deploy the site again: Vite embeds the variable at build time. An absent or
-   invalid ID disables the analytics integration.
-4. In the GA4 web stream, disable **Enhanced measurement** to avoid extra
+1. The default GA4 web stream measurement ID is `G-R7BKQZHK20`. To use another
+   stream, set `VITE_GA4_MEASUREMENT_ID` under **Settings → Secrets and
+   variables → Actions → Variables** in this repository. For local development,
+   set it in an uncommitted `.env.local` file. Measurement IDs are public
+   identifiers, not secrets. An invalid override disables analytics.
+2. Deploy the site: Vite embeds the ID at build time. The site loads the Google
+   tag itself after analytics consent, so do not add another tag to `index.html`.
+   The Google Tag Manager container ID `GTM-NL33HXWC` is not used by this setup.
+3. In the GA4 web stream, disable **Enhanced measurement** to avoid extra
    measurement events that can include full URLs.
-5. Visit the deployed site, allow analytics, and check **Reports → Realtime**
+4. Visit the deployed site, allow analytics, and check **Reports → Realtime**
    or DebugView in Google Analytics. Data may take time to appear.
 
 Google Analytics and AdSense are loaded only after the visitor separately allows

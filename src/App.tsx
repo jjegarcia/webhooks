@@ -164,7 +164,7 @@ const copy = {
 }
 
 const timedModes: Mode[] = ['battle']
-const analytics = createAnalytics(import.meta.env.VITE_GA4_MEASUREMENT_ID, window, document)
+const analytics = createAnalytics(import.meta.env.VITE_GA4_MEASUREMENT_ID || 'G-R7BKQZHK20', window, document)
 const advertisingConsentKey = 'hooks.advertisingConsent'
 function getSavedRootSelection(language: Language): { rootIndex: number; rootSize: RootSize } {
   const roots = rootsByLanguage[language]
