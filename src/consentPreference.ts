@@ -1,4 +1,10 @@
+import type { Mode } from './roundRules'
+
 export type Consent = 'accepted' | 'rejected'
+
+export function canAccessMode(mode: Mode, analyticsConfigured: boolean, analyticsConsent: Consent | null, advertisingConfigured: boolean, advertisingConsent: Consent | null): boolean {
+  return mode === 'practice' || ((!analyticsConfigured || analyticsConsent === 'accepted') && (!advertisingConfigured || advertisingConsent === 'accepted'))
+}
 
 export function loadConsent(key: string, getStorage: () => Storage = () => window.localStorage): Consent | null {
   try {

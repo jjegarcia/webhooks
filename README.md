@@ -66,6 +66,12 @@ already sent. If browser storage fails, the banner reports that the choice may
 not persist and advertising may continue running until reload. The banner does
 not replace any legally required or Google-required consent management.
 
+Practice is available without consent. Ninja and Battle require consent to each
+configured service; attempting to select either mode opens privacy settings.
+Withdrawing consent during one of those modes ends the current round and
+returns the player to Practice. These restrictions do not apply to a service
+that is not configured.
+
 The site sends one page view per page load after consent, without the URL query
 or fragment, plus `mode_selected`, `round_started`, and `round_ended` events.
 Events include the game mode and, for an ending, whether it was completed,

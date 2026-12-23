@@ -1,6 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { loadConsent, saveConsent } from '../src/consentPreference.ts'
+import { canAccessMode, loadConsent, saveConsent } from '../src/consentPreference.ts'
+
+test('Ninja and Battle require acceptance of each configured service while Practice is always available', () => {
+  const choices = [null, 'accepted', 'rejected']
+  for (const analyticsConfigured of [false, true]) {
+    for (const advertisingConfigured of [false, true]) {
+      for (const analytics of choices) {
+        for (const advertising of choices) {
+          const expected = (!analyticsConfigured || analytics === 'accepted') && (!advertisingConfigured || advertising === 'accepted')
+          assert.equal(canAccessMode('practice', analyticsConfigured, analytics, advertisingConfigured, advertising), true)
+          for (const mode of ['ninja', 'battle']) {
+            assert.equal(canAccessMode(mode, analyticsConfigured, analytics, advertisingConfigured, advertising), expected)
+          }
+        }
+      }
+    }
+  }
+})
 
 test('analytics and advertising choices are independent and persist', () => {
   const values = new Map()
