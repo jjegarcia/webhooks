@@ -25,7 +25,8 @@ The selected language is saved in the browser and restored on the next visit.
 ## Advertising
 
 The web game can show a responsive Google AdSense unit above the game controls.
-It stays hidden unless both GitHub Actions repository variables are configured:
+It stays hidden unless the visitor has allowed advertising and both GitHub
+Actions repository variables are configured:
 
 - `VITE_ADSENSE_CLIENT_ID` — your AdSense publisher ID (`ca-pub-...`)
 - `VITE_ADSENSE_SLOT_ID` — the numeric ID of an approved display ad unit
@@ -33,5 +34,44 @@ It stays hidden unless both GitHub Actions repository variables are configured:
 Configure these under **Settings → Secrets and variables → Actions → Variables**.
 They are public identifiers embedded in the site bundle, not secrets. Ad serving
 requires AdSense approval for the site and any required consent messaging and
-`ads.txt` setup for the hosting domain. GitHub Pages project sites may require a
-custom domain to satisfy the hosting provider's domain-level setup requirements.
+`ads.txt` setup for the hosting domain. The site's privacy banner is not a
+Google-certified consent management platform (CMP). Google requires a
+certified CMP integrated with the IAB Transparency and Consent Framework for
+serving ads to users in the EEA, UK, and Switzerland; configure an appropriate
+CMP and check current Google requirements before serving ads there. GitHub Pages
+project sites may require a custom domain to satisfy the hosting provider's
+domain-level setup requirements.
+
+## Google Analytics
+
+1. The default GA4 web stream measurement ID is `G-R7BKQZHK20`. To use another
+   stream, set `VITE_GA4_MEASUREMENT_ID` under **Settings → Secrets and
+   variables → Actions → Variables** in this repository. For local development,
+   set it in an uncommitted `.env.local` file. Measurement IDs are public
+   identifiers, not secrets. An invalid override disables analytics.
+2. Deploy the site: Vite embeds the ID at build time. The site loads the Google
+   tag itself after analytics consent, so do not add another tag to `index.html`.
+   The Google Tag Manager container ID `GTM-NL33HXWC` is not used by this setup.
+3. In the GA4 web stream, disable **Enhanced measurement** to avoid extra
+   measurement events that can include full URLs.
+4. Visit the deployed site, allow analytics, and check **Reports → Realtime**
+   or DebugView in Google Analytics. Data may take time to appear.
+
+Google Analytics and AdSense are loaded only after the visitor separately allows
+each service. The choices are saved in browser storage and can be changed using
+**Privacy settings** at the bottom of the page. Rejecting analytics stops
+further analytics events in open tabs. Rejecting advertising reloads tabs that
+have loaded AdSense so its script no longer runs; this cannot recall data
+already sent. If browser storage fails, the banner reports that the choice may
+not persist and advertising may continue running until reload. The banner does
+not replace any legally required or Google-required consent management.
+
+The site sends one page view per page load after consent, without the URL query
+or fragment, plus `mode_selected`, `round_started`, and `round_ended` events.
+Events include the game mode and, for an ending, whether it was completed,
+stopped, or timed out. Practice starts are recorded on the first guess; controlled
+round starts are recorded when play starts. Resets, language changes, and mode
+changes do not produce round-end events. Guesses and words are not sent as
+custom event parameters. GA4 also collects its standard automatic events and
+device and session information. Register `mode` and `reason` as event-scoped
+custom dimensions in GA4 if you want to use them in standard reports.

@@ -8,13 +8,13 @@ declare global {
 
 const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID
 const slotId = import.meta.env.VITE_ADSENSE_SLOT_ID
-const isConfigured = /^ca-pub-\d+$/.test(clientId ?? '') && /^\d+$/.test(slotId ?? '')
+export const adsConfigured = /^ca-pub-\d+$/.test(clientId ?? '') && /^\d+$/.test(slotId ?? '')
 
 function AdSenseSlot({ language }: { language: 'EN' | 'ES' }) {
   const initialized = useRef(false)
 
   useEffect(() => {
-    if (!isConfigured || initialized.current) return
+    if (!adsConfigured || initialized.current) return
     initialized.current = true
 
     window.adsbygoogle = window.adsbygoogle || []
@@ -31,7 +31,7 @@ function AdSenseSlot({ language }: { language: 'EN' | 'ES' }) {
     }
   }, [])
 
-  if (!isConfigured) return null
+  if (!adsConfigured) return null
 
   return (
     <aside className="ad-slot" aria-label={language === 'EN' ? 'Advertisement' : 'Anuncio'}>
