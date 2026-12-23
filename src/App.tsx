@@ -5,7 +5,7 @@ import ninjaIcon from './assets/ninja.png'
 import AdSenseSlot, { adsConfigured } from './AdSenseSlot'
 import { analyticsConsentKey, createAnalytics, loadAnalyticsConsent, saveAnalyticsConsent } from './analytics'
 import type { AnalyticsConsent } from './analytics'
-import { loadConsent, saveConsent } from './consentPreference'
+import { canAccessMode, loadConsent, saveConsent } from './consentPreference'
 import { randomBattleRoot } from './battleRoot'
 import type { BattleRootSize, RootSize, Side } from './battleRoot'
 import { displayWord, keyLabel, keyboardKeys, physicalKey } from './keyboard'
@@ -86,6 +86,7 @@ const copy = {
     consentAccepted: 'Allowed',
     consentRejected: 'Rejected',
     consentUndecided: 'Not decided',
+    consentRequired: 'Ninja and Battle require consent for each service configured on this site. Practice remains available without consent. After allowing the services, select the mode again.',
     analyticsClose: 'Close',
     analyticsSaveError: 'Could not save your preference. A previous choice may return after a reload. Check your browser storage settings and try again.',
     advertisingSaveError: 'Could not save your advertising preference. Ads are hidden, but the advertising script may still run until the page is reloaded. Check browser storage and try again before reloading.',
@@ -157,6 +158,7 @@ const copy = {
     consentAccepted: 'Permitida',
     consentRejected: 'Rechazada',
     consentUndecided: 'Sin decidir',
+    consentRequired: 'Ninja y Batalla requieren tu consentimiento para cada servicio configurado en este sitio. Puedes seguir practicando sin consentimiento. Después de permitir los servicios, vuelve a elegir el modo.',
     analyticsClose: 'Cerrar',
     analyticsSaveError: 'No se pudo guardar tu preferencia. Una elección anterior podría volver al recargar la página. Revisa el almacenamiento del navegador e inténtalo de nuevo.',
     advertisingSaveError: 'No se pudo guardar tu preferencia de publicidad. Los anuncios están ocultos, pero el script de publicidad podría seguir funcionando hasta recargar la página. Revisa el almacenamiento e inténtalo de nuevo antes de recargar.',
@@ -208,6 +210,8 @@ function App() {
   const [analyticsConsent, setAnalyticsConsent] = useState<AnalyticsConsent | null>(loadAnalyticsConsent)
   const [advertisingConsent, setAdvertisingConsent] = useState<AnalyticsConsent | null>(() => loadConsent(advertisingConsentKey))
   const [analyticsSettingsOpen, setAnalyticsSettingsOpen] = useState(false)
+  const [privacyDismissed, setPrivacyDismissed] = useState(false)
+  const [consentRequired, setConsentRequired] = useState(false)
   const [analyticsSaveFailed, setAnalyticsSaveFailed] = useState(false)
   const [advertisingSaveFailed, setAdvertisingSaveFailed] = useState(false)
   const advertisingWasLoaded = useRef(adsConfigured && advertisingConsent === 'accepted')
@@ -233,6 +237,7 @@ function App() {
   const [seconds, setSeconds] = useState(40)
   const [modal, setModal] = useState<'help' | null>(null)
   const rootPickerRef = useRef<HTMLDivElement>(null)
+  const privacyBannerRef = useRef<HTMLElement>(null)
   const practiceRoundStarted = useRef(false)
 
   const t = copy[language]
@@ -259,6 +264,7 @@ function App() {
   const hintsAvailable = mode !== 'ninja' && mode !== 'battle'
   const wordCount = trail.length
   const progress = totalHooks > 0 ? (completedCount / totalHooks) * 100 : 0
+  const modeAllowed = canAccessMode(mode, analytics.configured, analyticsConsent, adsConfigured, advertisingConsent)
 
   const keyboardMarkers = useMemo(() => {
     const markers = new Map<string, Side>()
@@ -296,7 +302,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (!isTimed || !playing || seconds <= 0) return
+    if (!modeAllowed || !isTimed || !playing || seconds <= 0) return
     const timer = window.setTimeout(() => {
       if (seconds === 1) {
         setPlaying(false)
@@ -306,9 +312,14 @@ function App() {
       setSeconds(seconds - 1)
     }, 1000)
     return () => window.clearTimeout(timer)
-  }, [isTimed, playing, seconds, t.timeUp])
+  }, [isTimed, modeAllowed, playing, seconds, t.timeUp])
 
   const selectMode = (nextMode: Mode) => {
+    if (!canAccessMode(nextMode, analytics.configured, analyticsConsent, adsConfigured, advertisingConsent)) {
+      setConsentRequired(true)
+      setAnalyticsSettingsOpen(true)
+      return
+    }
     analytics.event('mode_selected', { mode: nextMode })
     practiceRoundStarted.current = false
     setMode(nextMode)
@@ -330,6 +341,17 @@ function App() {
     setPlaying(nextMode === 'practice')
     setMessage('')
   }
+
+  useEffect(() => {
+    if (modeAllowed || mode === 'practice') return
+    selectMode('practice')
+    setConsentRequired(true)
+    setAnalyticsSettingsOpen(true)
+  }, [modeAllowed, mode])
+
+  useEffect(() => {
+    if (analyticsSettingsOpen && consentRequired) privacyBannerRef.current?.focus()
+  }, [analyticsSettingsOpen, consentRequired])
 
   const resetRound = (nextRootIndex = rootIndex, nextSide: Side = 'left') => {
     practiceRoundStarted.current = false
@@ -417,7 +439,7 @@ function App() {
   }
 
   const submitLetter = (letter: string) => {
-    if (!keys.includes(letter) || !canSubmit) return
+    if (!modeAllowed || !keys.includes(letter) || !canSubmit) return
     const possibleLetters = side === 'left' ? currentRoot.left : currentRoot.right
     const key = `${side}:${letter}`
     if (mode === 'ninja' && (usedHooks.includes(key) || wrongGuesses.includes(key))) return
@@ -474,6 +496,7 @@ function App() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || modal) return
+      if (event.target instanceof Element && event.target.closest('.analytics-banner')) return
       if (event.key === 'Escape') {
         setModal(null)
         return
@@ -496,6 +519,11 @@ function App() {
   }, [modal, submitLetter, trail, usedHooks, side])
 
   const handleStart = () => {
+    if (!modeAllowed) {
+      setConsentRequired(true)
+      setAnalyticsSettingsOpen(true)
+      return
+    }
     if (mode === 'ninja' && (seconds === 0 || roundComplete)) {
       newRound()
       return
@@ -555,6 +583,17 @@ function App() {
 
   return (
       <div className="app-shell">
+        <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+          <filter id="mode-icon-green" colorInterpolationFilters="sRGB">
+            <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 0 1" result="silhouette" />
+            <feComposite in="silhouette" in2="SourceGraphic" operator="in" result="image-silhouette" />
+            <feComponentTransfer in="image-silhouette" result="transparent-background">
+              <feFuncA type="linear" slope="1.12" intercept="-0.1" />
+            </feComponentTransfer>
+            <feFlood floodColor="var(--root-green)" result="green" />
+            <feComposite in="green" in2="transparent-background" operator="in" />
+          </filter>
+        </svg>
         <header className="topbar">
           <a className="brand" href="#" aria-label="Hooks home">
             <span className="brand-mark"><img src={hooksLogo} alt="" /></span>
@@ -803,7 +842,8 @@ function App() {
         {privacyConfigured && <div className="analytics-settings">
           <button type="button" className="analytics-settings-button" onClick={() => setAnalyticsSettingsOpen(true)}>{t.analyticsSettings}</button>
         </div>}
-        {privacyConfigured && (!privacyDecided || analyticsSettingsOpen || analyticsSaveFailed || advertisingSaveFailed) && <section className="analytics-banner" aria-label={t.analyticsSettings}>
+        {privacyConfigured && ((!privacyDecided && !privacyDismissed) || analyticsSettingsOpen || analyticsSaveFailed || advertisingSaveFailed) && <section ref={privacyBannerRef} tabIndex={-1} className="analytics-banner" aria-label={t.analyticsSettings}>
+          {consentRequired && <p role="status">{t.consentRequired}</p>}
           {analytics.configured && <div className="consent-section">
             <p>{t.analyticsNotice} <strong>{consentStatus(analyticsConsent)}</strong></p>
             {analyticsSaveFailed && <p className="analytics-error" role="alert">{t.analyticsSaveError}</p>}
@@ -820,7 +860,11 @@ function App() {
               <button type="button" className="subtle-button" aria-pressed={advertisingConsent === 'rejected'} onClick={() => chooseAdvertisingConsent('rejected')}>{t.advertisingReject}</button>
             </div>
           </div>}
-          {privacyDecided && !analyticsSaveFailed && !advertisingSaveFailed && <button type="button" className="subtle-button consent-close" onClick={() => setAnalyticsSettingsOpen(false)}>{t.analyticsClose}</button>}
+          {!analyticsSaveFailed && !advertisingSaveFailed && <button type="button" className="subtle-button consent-close" onClick={() => {
+            setAnalyticsSettingsOpen(false)
+            setPrivacyDismissed(true)
+            setConsentRequired(false)
+          }}>{t.analyticsClose}</button>}
         </section>}
 
         {modal && (
