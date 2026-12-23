@@ -583,6 +583,17 @@ function App() {
 
   return (
       <div className="app-shell">
+        <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+          <filter id="mode-icon-green" colorInterpolationFilters="sRGB">
+            <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 0 1" result="silhouette" />
+            <feComposite in="silhouette" in2="SourceGraphic" operator="in" result="image-silhouette" />
+            <feComponentTransfer in="image-silhouette" result="transparent-background">
+              <feFuncA type="linear" slope="1.12" intercept="-0.1" />
+            </feComponentTransfer>
+            <feFlood floodColor="var(--root-green)" result="green" />
+            <feComposite in="green" in2="transparent-background" operator="in" />
+          </filter>
+        </svg>
         <header className="topbar">
           <a className="brand" href="#" aria-label="Hooks home">
             <span className="brand-mark"><img src={hooksLogo} alt="" /></span>
