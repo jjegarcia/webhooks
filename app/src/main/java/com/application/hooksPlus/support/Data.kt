@@ -3,7 +3,7 @@ package com.application.hooksPlus.support
 import android.graphics.Color
 import android.os.Parcelable
 import com.application.hooksPlus.R
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 @Parcelize
 data class CurrentLists constructor(
     val rootList: List<String>,
@@ -101,5 +101,4 @@ enum class Modes(val image: Int, val descrption: String) {
     NINJA(R.drawable.ic_ninja_g, "ninja"),
     BATTLE(R.drawable.ic_shield_02_42,"battle")
 }
-
 

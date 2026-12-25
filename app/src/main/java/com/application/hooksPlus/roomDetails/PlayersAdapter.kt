@@ -6,28 +6,27 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.application.hooksPlus.R
+import com.application.hooksPlus.databinding.PlayerRowBinding
 import com.application.hooksPlus.support.IntentArguments
-import kotlinx.android.synthetic.main.player_row.view.*
 
 class PlayersAdapter constructor(
     val roomDetailsArguments: IntentArguments.RoomInfo,
     val roomDetailsViewModel: RoomDetailsViewModel,
     val displayPlayerDetails: Boolean
 ) : RecyclerView.Adapter<PlayersAdapter.ViewHolder>() {
-    class ViewHolder(itemViewP: View) : RecyclerView.ViewHolder(itemViewP) {
-        val row: LinearLayout = itemViewP.playerRow
-        val playerId: TextView = itemViewP.playerId
-        val name: TextView = itemViewP.name
-        val email: TextView = itemViewP.email
-        val ranking: TextView = itemViewP.ranking
-        val score: TextView = itemViewP.score
-        val place: TextView = itemViewP.place
+    class ViewHolder(binding: PlayerRowBinding) : RecyclerView.ViewHolder(binding.root) {
+        val row: LinearLayout = binding.playerRow
+        val playerId: TextView = binding.playerId
+        val name: TextView = binding.name
+        val email: TextView = binding.email
+        val ranking: TextView = binding.ranking
+        val score: TextView = binding.score
+        val place: TextView = binding.place
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.player_row, parent, false)
-        return ViewHolder(v)
+        val binding = PlayerRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {

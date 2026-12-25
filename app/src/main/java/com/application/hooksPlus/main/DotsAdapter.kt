@@ -6,22 +6,21 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.Adapter
-import com.application.hooksPlus.R
-import kotlinx.android.synthetic.main.dot_container.view.*
+import com.application.hooksPlus.databinding.DotContainerBinding
 
 class DotsAdapter constructor(
     val rootSize: Int,
     val numberOfItems: Int
 ) : Adapter<DotsAdapter.ViewHolder>() {
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val onItem: ImageView = itemView.onDot
-        val offItem: ImageView = itemView.offDot
+    class ViewHolder(binding: DotContainerBinding) : RecyclerView.ViewHolder(binding.root) {
+        val onItem: ImageView = binding.onDot
+        val offItem: ImageView = binding.offDot
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.dot_container, parent, false)
-        return ViewHolder(v)
+        val binding = DotContainerBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return ViewHolder(binding)
     }
 
     override fun getItemCount(): Int = numberOfItems

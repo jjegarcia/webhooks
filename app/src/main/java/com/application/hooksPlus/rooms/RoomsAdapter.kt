@@ -9,14 +9,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.application.hooksPlus.R
+import com.application.hooksPlus.databinding.RoomRowBinding
 import com.application.hooksPlus.support.IntentArguments
-import kotlinx.android.synthetic.main.room_row.view.closingTime
-import kotlinx.android.synthetic.main.room_row.view.people
-import kotlinx.android.synthetic.main.room_row.view.play
-import kotlinx.android.synthetic.main.room_row.view.results
-import kotlinx.android.synthetic.main.room_row.view.roomId
-import kotlinx.android.synthetic.main.room_row.view.roomRow
-import kotlinx.android.synthetic.main.room_row.view.rootSize
 
 class RoomsAdapter(
     val roomsViewModel: RoomsViewModel,
@@ -25,19 +19,19 @@ class RoomsAdapter(
     var displayPlayerDetails: Boolean? = false
     var roomsList: MutableList<IntentArguments.RoomInfo> = mutableListOf()
 
-    class ViewHolder(itemViewP: View) : RecyclerView.ViewHolder(itemViewP) {
-        val row: LinearLayout = itemViewP.roomRow
-        val id: TextView = itemViewP.roomId
-        val people: TextView = itemViewP.people
-        val closingTime: TextView = itemViewP.closingTime
-        val results: TextView = itemViewP.results
-        val playable: ImageView = itemViewP.play
-        val rootSize: TextView = itemViewP.rootSize
+    class ViewHolder(binding: RoomRowBinding) : RecyclerView.ViewHolder(binding.root) {
+        val row: LinearLayout = binding.roomRow
+        val id: TextView = binding.roomId
+        val people: TextView = binding.people
+        val closingTime: TextView = binding.closingTime
+        val results: TextView = binding.results
+        val playable: ImageView = binding.play
+        val rootSize: TextView = binding.rootSize
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.room_row, parent, false)
-        return ViewHolder(v)
+        val binding = RoomRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {

@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.application.hooksPlus.R
 import com.application.hooksPlus.board.*
+import com.application.hooksPlus.databinding.ActivityBoardBinding
 import com.application.hooksPlus.keyboard.KeyboardAdapter
 import com.application.hooksPlus.keyboard.KeyboardColorProvider
 import com.application.hooksPlus.keyboard.KeyboardHandler
@@ -35,12 +36,12 @@ import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
-import kotlinx.android.synthetic.main.activity_board.*
 
 
 private const val RC_SIGN_IN = 9001
 
 class BoardActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityBoardBinding
     private var auth: FirebaseAuth? = null
     private var googleSignInClient: GoogleSignInClient? = null
     private var rootSize: Int = 0
@@ -67,41 +68,42 @@ class BoardActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_board)
+        binding = ActivityBoardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         mDetector = GestureDetectorCompat(this, GestureHandler(this))
         setUpActivity()
         checkListeners()
     }
 
     private fun checkListeners() {
-        sign_in_button.setOnClickListener {
+        binding.signInButton.setOnClickListener {
             Log.i("test", "add button clicked")
 //            signIn()
             loadGameMode()
         }
-        playButton.setOnClickListener {
+        binding.playButton.setOnClickListener {
             additionalHandlersBridge.playHandler?.handlePlayButton()
         }
-        modeButton.setOnClickListener {
-            additionalHandlersBridge.modeHandler?.switchMode(button = modeButton)
+        binding.modeButton.setOnClickListener {
+            additionalHandlersBridge.modeHandler?.switchMode(button = binding.modeButton)
             if (additionalHandlersBridge.modeHandler?.mode == Modes.NINJA) {
                 resetActivity()
                 additionalHandlersBridge.scoreHandler?.resetScore()
             }
         }
-        commandButton.setOnClickListener {
+        binding.commandButton.setOnClickListener {
             executeBattleCommand(null, true)
         }
-        languageChangeButton.setOnClickListener {
+        binding.languageChangeButton.setOnClickListener {
             additionalHandlersBridge.languageHandler?.toggleLanguage()
         }
-        menuButton.setOnClickListener {
+        binding.menuButton.setOnClickListener {
             openRooms(this, masterArray)
         }
-        shiftButton.setOnClickListener {
+        binding.shiftButton.setOnClickListener {
             additionalHandlersBridge.shitftHandler?.toggleButton(button = it as ImageView)
         }
-        rootPickerButton.setOnClickListener {
+        binding.rootPickerButton.setOnClickListener {
             showRootPicker()
         }
     }
@@ -148,7 +150,7 @@ class BoardActivity : AppCompatActivity() {
         } else {
             additionalHandlersBridge.commandsHandler?.executeFindRoot(root, showLeftLetter)
         }
-        additionalHandlersBridge.modeHandler?.setBattleMode(button = modeButton)
+        additionalHandlersBridge.modeHandler?.setBattleMode(button = binding.modeButton)
     }
 
 //    private fun setUpSignIn() {
@@ -207,15 +209,15 @@ class BoardActivity : AppCompatActivity() {
     private fun loadGameMode() {
         Log.d("test", "signInWithCredential:success")
         registerUser()
-        sign_in_button.visibility = View.GONE
-        additionalHandlersBridge.menuHandler?.setVisibility(menuButton)
+        binding.signInButton.visibility = View.GONE
+        additionalHandlersBridge.menuHandler?.setVisibility(binding.menuButton)
         additionalHandlersBridge.modeHandler?.mode = Modes.BATTLE
         openRooms(this, masterArray)
     }
 
     private fun initiate() {
         additionalHandlersBridge.scoreHandler?.resetScore()
-        additionalHandlersBridge.modeHandler?.startGaming(modeButton)
+        additionalHandlersBridge.modeHandler?.startGaming(binding.modeButton)
         resetActivity()
     }
 
@@ -408,7 +410,7 @@ class BoardActivity : AppCompatActivity() {
 
     private fun setUpModelHandler() {
         additionalHandlersBridge.modeHandler = ModeHandler(additionalHandlersBridge)
-        additionalHandlersBridge.modeHandler?.initialiseButton(findViewById(R.id.modeButton))
+        additionalHandlersBridge.modeHandler?.initialiseButton(binding.modeButton)
     }
 
     private fun setUpScoreHandler() {
@@ -421,7 +423,7 @@ class BoardActivity : AppCompatActivity() {
 
     private fun setUpMenuHandler() {
         additionalHandlersBridge.menuHandler = MenuHandler()
-        additionalHandlersBridge.menuHandler?.initialiseButton(findViewById(R.id.menuButton))
+        additionalHandlersBridge.menuHandler?.initialiseButton(binding.menuButton)
     }
 
     private fun setUpLanguageHandler() {
@@ -498,10 +500,10 @@ class BoardActivity : AppCompatActivity() {
     }
 
     private fun initialiseRecyclers() {
-        rootsRecycler = rootsRecyclerView
-        boardRecycler = boardRecyclerView
-        keyboardRecycler = keyboardRecyclerView
-        dotsRecycler = dotsdRecyclerView
+        rootsRecycler = binding.rootsRecyclerView
+        boardRecycler = binding.boardRecyclerView
+        keyboardRecycler = binding.keyboardRecyclerView
+        dotsRecycler = binding.dotsdRecyclerView
     }
 
     fun moveToRootList(root: String) {

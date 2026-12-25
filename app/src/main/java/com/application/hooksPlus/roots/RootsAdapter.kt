@@ -8,10 +8,8 @@ import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.Adapter
 import com.application.hooksPlus.R
+import com.application.hooksPlus.databinding.RowTileBinding
 import com.application.hooksPlus.support.*
-import kotlinx.android.synthetic.main.letter_tile.view.*
-import kotlinx.android.synthetic.main.row_tile.view.*
-import kotlinx.android.synthetic.main.word_tile.view.*
 
 private const val RIGHT_MARGIN_PIXELS = 6
 
@@ -24,14 +22,14 @@ class RootsAdapter constructor(
     private val onRootSelected: (() -> Unit)? = null
 ) : Adapter<RootsAdapter.ViewHolder>() {
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val item: View = itemView.word
-        val layoutItem: LinearLayout = itemView.rowLayout
+    class ViewHolder(binding: RowTileBinding) : RecyclerView.ViewHolder(binding.root) {
+        val item = binding.word
+        val layoutItem: LinearLayout = binding.root
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.row_tile, parent, false)
-        return ViewHolder(v)
+        val binding = RowTileBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return ViewHolder(binding)
     }
 
     override fun getItemCount(): Int = masterArray[rootSize - 1].rootList.size
@@ -46,7 +44,7 @@ class RootsAdapter constructor(
         holder: ViewHolder,
         position: Int
     ) {
-        holder.item.setOnClickListener {
+        holder.item.root.setOnClickListener {
             if (!additionalHandlersBridge.playHandler?.play!!) { // || additionalHandlersBridge.modeHandler?.mode != Modes.BATTLE) {
                 handlersBridge.rootsHandler?.clickHandler(
                     position,
@@ -70,7 +68,7 @@ class RootsAdapter constructor(
     }
 
     private fun buildWord(holder: ViewHolder, position: Int) {
-        holder.item.letter1.visibility = View.GONE
+        holder.item.letter1.root.visibility = View.GONE
         setLetter2(holder, position)
         setLetter3(holder, position)
         setLetter4(holder, position)
@@ -82,7 +80,7 @@ class RootsAdapter constructor(
         holder: ViewHolder,
         position: Int
     ) {
-        if (rootSize < 5) holder.item.letter6.visibility = View.GONE
+        if (rootSize < 5) holder.item.letter6.root.visibility = View.GONE
         else
             holder.item.letter6.letterImageView.apply {
                 getView(masterArray[rootSize - 1].rootList[position][4].toString())?.let {
@@ -97,7 +95,7 @@ class RootsAdapter constructor(
         holder: ViewHolder,
         position: Int
     ) {
-        if (rootSize < 4) holder.item.letter5.visibility = View.GONE
+        if (rootSize < 4) holder.item.letter5.root.visibility = View.GONE
         else
             holder.item.letter5.letterImageView.apply {
                 getView(masterArray[rootSize - 1].rootList[position][3].toString())?.let {
@@ -113,7 +111,7 @@ class RootsAdapter constructor(
         holder: ViewHolder,
         position: Int
     ) {
-        if (rootSize < 3) holder.item.letter4.visibility = View.GONE
+        if (rootSize < 3) holder.item.letter4.root.visibility = View.GONE
         else
             holder.item.letter4.letterImageView.apply {
                 getView(masterArray[rootSize - 1].rootList[position][2].toString())?.let {
@@ -129,7 +127,7 @@ class RootsAdapter constructor(
         holder: ViewHolder,
         position: Int
     ) {
-        if (rootSize < 2) holder.item.letter3.visibility = View.GONE
+        if (rootSize < 2) holder.item.letter3.root.visibility = View.GONE
         else
             holder.item.letter3.letterImageView.apply {
                 getView(masterArray[rootSize - 1].rootList[position][1].toString())?.let {

@@ -2,7 +2,7 @@ package com.application.hooksPlus.support
 
 import android.os.Parcelable
 import android.view.View
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 const val REMOVE_ROOM_TIME_THRESHOLD = -86400
 private const val PLAYING_TIME = 86400

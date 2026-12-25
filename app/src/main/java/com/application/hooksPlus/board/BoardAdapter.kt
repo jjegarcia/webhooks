@@ -2,14 +2,11 @@ package com.application.hooksPlus.board
 
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.application.hooksPlus.R
+import com.application.hooksPlus.databinding.BoardTileBinding
 import com.application.hooksPlus.support.AdditionalHandlersBridge
 import com.application.hooksPlus.support.CurrentLists
-import kotlinx.android.synthetic.main.board_tile.view.*
-import kotlinx.android.synthetic.main.row_tile.view.*
 
 class BoardAdapter(
     val boardBinder: BoardBinder,
@@ -20,8 +17,8 @@ class BoardAdapter(
 ) : RecyclerView.Adapter<BoardAdapter.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.board_tile, parent, false)
-        return ViewHolder(v)
+        val binding = BoardTileBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -33,11 +30,9 @@ class BoardAdapter(
 
     override fun getItemCount() = masterArray[rootSize - 1].boardList.size//items.size
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val item = itemView.row_tile_box.word
-        val bottomPadding=itemView.bottom_padding
-        val tileBox=itemView.row_tile_box
-        val view=itemView
+    class ViewHolder(binding: BoardTileBinding) : RecyclerView.ViewHolder(binding.root) {
+        val item = binding.rowTileBox.word
+        val bottomPadding = binding.bottomPadding
+        val tileBox = binding.rowTileBox.root
     }
 }
-

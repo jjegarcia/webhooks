@@ -5,9 +5,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import com.application.hooksPlus.R
+import com.application.hooksPlus.databinding.LetterTileBinding
+import com.application.hooksPlus.databinding.WordTileBinding
 import com.application.hooksPlus.support.*
-import kotlinx.android.synthetic.main.letter_tile.view.*
-import kotlinx.android.synthetic.main.word_tile.view.*
 
 private const val RIGHT_MARGIN_PIXELS = 6
 
@@ -36,8 +36,8 @@ class BoardBinder constructor(
             else View.GONE
     }
 
-    private fun setWordListener(view: View) {
-        view.setOnClickListener {
+    private fun setWordListener(view: WordTileBinding) {
+        view.root.setOnClickListener {
             Log.i("test", "word clicked")
             if (additionalHandlersBridge.modeHandler?.mode != Modes.BATTLE) {
                 if (additionalHandlersBridge.modeHandler?.mode == Modes.NINJA && !additionalHandlersBridge.playHandler?.play!!) {
@@ -49,7 +49,7 @@ class BoardBinder constructor(
     }
 
     private fun setWordBinder(
-        view: View, position: Int
+        view: WordTileBinding, position: Int
     ) {
         if (!additionalHandlersBridge.playHandler!!.play) {
             setLetterBinder(
@@ -102,7 +102,7 @@ class BoardBinder constructor(
         )
     }
 
-    private fun setLetterBinder(letter: View, item: TileContent) {
+    private fun setLetterBinder(letter: LetterTileBinding, item: TileContent) {
         letter.letterImageView.apply {
             if (item.nText == null) {
                 setImageResource(R.drawable.ic_empty)
@@ -113,7 +113,7 @@ class BoardBinder constructor(
                     }
                 }
             }
-            letter.visibility = if (item.nVisible) View.VISIBLE
+            letter.root.visibility = if (item.nVisible) View.VISIBLE
             else View.GONE
             this.layoutParams = getMarginRight(this)
         }

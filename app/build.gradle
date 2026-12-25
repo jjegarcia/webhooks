@@ -1,8 +1,25 @@
+buildscript {
+    ext.kotlin_version = '1.8.22'
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.4.2'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath 'com.google.gms:google-services:4.3.15'
+    }
+}
+
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
+apply plugin: 'kotlin-parcelize'
 apply plugin: 'com.google.gms.google-services'
 
+repositories {
+    google()
+    mavenCentral()
+}
 
 android {
     signingConfigs {
@@ -34,6 +51,9 @@ android {
     }
     dataBinding {
         //noinspection DataBindingWithoutKapt
+        enabled = true
+    }
+    viewBinding {
         enabled = true
     }
 
