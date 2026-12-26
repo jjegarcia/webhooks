@@ -57,14 +57,19 @@ domain-level setup requirements.
 4. Visit the deployed site, allow analytics, and check **Reports → Realtime**
    or DebugView in Google Analytics. Data may take time to appear.
 
-Google Analytics and AdSense are loaded only after the visitor separately allows
-each service. The choices are saved in browser storage and can be changed using
+Google Analytics is loaded only after the visitor allows it. The AdSense library
+is included in `index.html` and loads on every page visit as required by the
+AdSense setup; the responsive ad unit is still rendered only after advertising
+consent and configuration. If Auto ads are enabled in AdSense, the head script
+may also serve ads independently of that unit, so ensure your consent setup
+covers it. The choices are saved in browser storage and can be changed using
 **Privacy settings** at the bottom of the page. Rejecting analytics stops
 further analytics events in open tabs. Rejecting advertising reloads tabs that
-have loaded AdSense so its script no longer runs; this cannot recall data
-already sent. If browser storage fails, the banner reports that the choice may
-not persist and advertising may continue running until reload. The banner does
-not replace any legally required or Google-required consent management.
+have loaded the responsive ad unit, but the head script loads again on the new
+page; this cannot recall data already sent or prevent account-level Auto ads.
+If browser storage fails, the banner reports that the choice may not persist
+and advertising may continue running until reload. The banner does not replace
+any legally required or Google-required consent management.
 
 Practice is available without consent. Ninja and Battle require consent to each
 configured service; attempting to select either mode opens privacy settings.

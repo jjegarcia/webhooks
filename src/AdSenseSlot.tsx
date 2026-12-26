@@ -20,7 +20,7 @@ function AdSenseSlot({ language }: { language: 'EN' | 'ES' }) {
     window.adsbygoogle = window.adsbygoogle || []
     window.adsbygoogle.push({})
 
-    if (!document.getElementById('google-adsense-script')) {
+    if (!document.querySelector('script[src^="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) {
       const script = document.createElement('script')
       script.id = 'google-adsense-script'
       script.async = true
