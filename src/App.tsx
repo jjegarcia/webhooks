@@ -602,8 +602,17 @@ function App() {
           <div className="topbar-actions">
             <button className="icon-button help-button" aria-label={t.howToPlay} onClick={() => setModal('help')}><Icon name="help" /></button>
             <span className="topbar-divider" />
-            <button className="language-toggle" onClick={changeLanguage} aria-label="Change language">
-              <span className="language-globe">◎</span>{language}<span className="chevron">⌄</span>
+            <button className="language-toggle" onClick={changeLanguage} aria-label={language === 'ES' ? 'Idioma: Español. Cambiar a inglés' : 'Language: English. Switch to Spanish'}>
+              <svg className="language-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
+                {language === 'EN' ? <>
+                  <rect width="30" height="20" fill="#fff" />
+                  <path d="M12 0h6v20h-6zM0 7h30v6H0z" fill="#ce1124" />
+                </> : <>
+                  <rect width="30" height="20" fill="#aa151b" />
+                  <rect y="5" width="30" height="10" fill="#f1bf00" />
+                </>}
+              </svg>
+              {language}<span className="chevron" aria-hidden="true">⌄</span>
             </button>
           </div>
         </header>
