@@ -750,6 +750,7 @@ function App() {
                       return (
                           <button
                               key={letter}
+                              data-key={letter}
                               className={`letter-key ${marker ? 'key-available' : ''} ${used ? 'key-used' : ''}`}
                               onClick={() => submitLetter(letter)}
                               disabled={!canSubmit}
