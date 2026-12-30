@@ -59,7 +59,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .icon-button:hover { background: #eff5f0; }
 .topbar-divider { width: 1px; height: 26px; background: #e5e9e5; }
 .language-toggle { display: flex; align-items: center; gap: 7px; color: var(--root-green); font-size: 12px; font-weight: 700; }
-.language-globe { font-size: 18px; color: var(--root-green); }
+.language-flag { width: 24px; height: 16px; flex-shrink: 0; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%); }
 .chevron { margin-left: 1px; color: var(--root-green); font-size: 17px; }
 
 .page-content { max-width: 1380px; margin: 0 auto; padding: 50px 42px 25px; }
@@ -135,8 +135,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
 .hints-toggle { padding: 7px 9px; border: 1px solid #d5e5d8; border-radius: 6px; background: #eef7ef; color: var(--root-green); cursor: pointer; font: 700 12px 'Manrope', sans-serif; }
 .hints-toggle[aria-pressed="false"] { border-color: #e4eae4; background: #f7f9f7; color: var(--root-green); }
 .hints-toggle:focus-visible { outline: 2px solid #3b8051; outline-offset: 2px; }
-.letter-grid { display: grid; grid-template-columns: repeat(13, minmax(23px, 1fr)); gap: 6px; }
+.letter-grid { display: grid; grid-template-columns: repeat(6, minmax(23px, 1fr)); gap: 6px; }
 .letter-key { position: relative; height: 35px; border: 1px solid #e9ede9; border-radius: 7px; background: #f7f9f7; color: var(--root-green); cursor: pointer; font: 700 11px 'Manrope', sans-serif; transition: .14s ease; }
+.letter-key[data-key="A"] { grid-area: 1 / 1; }
+.letter-key[data-key="E"] { grid-area: 2 / 1; }
+.letter-key[data-key="I"] { grid-area: 3 / 1; }
+.letter-key[data-key="O"] { grid-area: 4 / 1; }
+.letter-key[data-key="U"] { grid-area: 5 / 1; }
 .letter-key:hover:not(:disabled) { transform: translateY(-2px); border-color: #b7d9bf; background: #edf7ef; }
 .letter-key.key-available { border-color: #cfe5d2; background: #eef7ef; }
 .letter-key.key-used { border-color: #e4eae4; background: #f2f5f2; }
@@ -278,7 +283,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #85c89f; outline-offs
   .feedback-line { font-size: 9px; }
   .keyboard-section { padding: 15px 12px 12px; }
   .keyboard-heading { margin-bottom: 11px; }
-  .letter-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .letter-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
   .letter-key { height: 37px; font-size: 11px; }
   .keyboard-footer { gap: 10px; }
   .switch-side { gap: 4px; padding-inline: 3px; }

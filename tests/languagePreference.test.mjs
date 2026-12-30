@@ -8,21 +8,21 @@ test('saves and restores the last selected language', () => {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
   })
-  assert.equal(loadLanguage(storage), 'EN')
+  assert.equal(loadLanguage(storage), 'ES')
   saveLanguage('ES', storage)
   assert.equal(loadLanguage(storage), 'ES')
   saveLanguage('EN', storage)
   assert.equal(loadLanguage(storage), 'EN')
 })
 
-test('falls back to English and reports unavailable or invalid storage', () => {
+test('falls back to Spanish and reports unavailable or invalid storage', () => {
   const originalWarn = console.warn
   const warnings = []
   console.warn = (...args) => warnings.push(args)
   try {
-    assert.equal(loadLanguage(() => ({ getItem: () => 'FR' })), 'EN')
+    assert.equal(loadLanguage(() => ({ getItem: () => 'FR' })), 'ES')
     const unavailable = () => { throw new Error('Storage unavailable') }
-    assert.equal(loadLanguage(unavailable), 'EN')
+    assert.equal(loadLanguage(unavailable), 'ES')
     saveLanguage('ES', unavailable)
     assert.equal(warnings.length, 3)
   } finally {
