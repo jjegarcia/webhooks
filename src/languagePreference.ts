@@ -10,7 +10,7 @@ export function loadLanguage(getStorage: () => Storage = () => window.localStora
   } catch (error) {
     console.warn('Unable to load the saved language', error)
   }
-  return 'EN'
+  return 'ES'
 }
 
 export function saveLanguage(language: Language, getStorage: () => Storage = () => window.localStorage): void {
